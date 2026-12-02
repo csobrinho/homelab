@@ -179,7 +179,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/niko1221/strata
-                tag: 0.2.18-cuda13@sha256:a2cfd3711143c8306478f346d957af012ebb89e217cadc3f9e964f9e96a8693e
+                tag: 0.2.23-cuda13@sha256:547f07819a53675a7b04f11a9440ad96d75a3218638a83ca0e508ccb293db7d1
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
@@ -298,7 +298,7 @@ helmCharts:
               # Runs as root: the image's /app is root-owned and it writes there at startup.
               image:
                 repository: ghcr.io/open-webui/open-webui
-                tag: v0.13.4@sha256:d5168bfbc28609eff5bea1b438dd864cf64d185cf6582c02244865e18385b901
+                tag: v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
