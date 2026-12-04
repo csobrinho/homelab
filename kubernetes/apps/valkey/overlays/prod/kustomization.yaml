@@ -5,6 +5,7 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - secrets/valkey-users-secret-enc.yaml
 
 # Database IDs
 # 0:  argocd (default)
@@ -32,6 +33,14 @@ helmCharts:
     includeCRDs: true
     valuesInline:
       architecture: standalone # Deploy as a single standalone node (no cluster sharding or replication overhead)
+      auth: # Dispatcharr's CONFIG SET would disable persistence for every app.
+        enabled: true
+        usersExistingSecret: valkey-users
+        aclUsers:
+          default: # Chart requires it with a password; nopass keeps other apps unauthenticated.
+            permissions: "nopass ~* &* +@all"
+          dispatcharr:
+            permissions: "~* &* +@all -config"
       resources:
         requests:
           cpu: 100m
