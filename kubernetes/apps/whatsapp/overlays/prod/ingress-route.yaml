@@ -14,7 +14,7 @@ spec:
       kind: Rule
       services:
         - name: whatsapp
-          port: main
+          port: app
   tls:
     secretName: whatsapp-cert
 ---

@@ -35,6 +35,16 @@
       "versioning": "regex:^(?<compatibility>noweb)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
+      "description": "bambu-studio-api tags are bambuddy-X.Y.Z[.N]; skips bNN betas",
+      "matchPackageNames": ["ghcr.io/maziggy/bambu-studio-api"],
+      "versioning": "regex:^(?<compatibility>bambuddy)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?$"
+    },
+    {
+      "description": "faster-whisper GPU tags are gpu-vX.Y.Z-lsNN",
+      "matchPackageNames": ["ghcr.io/linuxserver/faster-whisper"],
+      "versioning": "regex:^(?<compatibility>gpu)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$"
+    },
+    {
       "matchPackageNames": ["cilium/cilium", "quay.io/cilium/cilium"],
       "enabled": false
     },

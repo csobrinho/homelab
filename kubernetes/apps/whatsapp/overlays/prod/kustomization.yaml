@@ -1,17 +1,137 @@
-# From https://github.com/trueforge-org/truecharts/blob/master/charts/library/common/values.yaml
-# From https://github.com/trueforge-org/truecharts/blob/master/charts/stable/whatsapp/values.yaml
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
   - ../../base
-  - deployment.yaml
   - ingress-route.yaml
-  - service.yaml
   - secrets/whatsapp-secret-enc.yaml
 
 helmCharts:
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    releaseName: whatsapp
+    version: 5.3.0
+    namespace: tools
+    valuesFile: values-empty.yaml
+    valuesInline:
+      defaultPodOptions:
+        terminationGracePeriodSeconds: 5
+        securityContext:
+          fsGroup: &uid 568
+          fsGroupChangePolicy: OnRootMismatch
+          supplementalGroups:
+            - *uid
+      service:
+        app:
+          controller: app
+          ports:
+            app:
+              port: &port 3000
+      controllers:
+        app:
+          strategy: Recreate
+          containers:
+            app:
+              image:
+                repository: devlikeapro/waha
+                tag: noweb-2026.11.1@sha256:64aa714ae0c25441e2e94f2bcc91ad2174656c5598d7861be4052c9fe5b53022
+                pullPolicy: IfNotPresent
+              env:
+                TZ: America/Los_Angeles
+                WHATSAPP_DEFAULT_ENGINE: NOWEB
+                WHATSAPP_START_SESSION: default
+                WAHA_LOCAL_STORE_BASE_DIR: /tmp/waha-sessions
+                WHATSAPP_HOOK_URL:
+                  valueFrom:
+                    secretKeyRef:
+                      name: whatsapp-secret
+                      key: WEBHOOK_URL
+                WHATSAPP_HOOK_EVENTS: >-
+                  session.status,message,message.reaction,message.any,message.ack,state.change,group.join,presence.update,poll.vote,poll.vote.failed,call.received,call.accepted,call.rejected
+                WAHA_PRINT_QR: "False"
+                WAHA_LOG_FORMAT: PRETTY
+                WAHA_LOG_LEVEL: debug
+                WAHA_API_KEY:
+                  valueFrom:
+                    secretKeyRef:
+                      name: whatsapp-secret
+                      key: API_KEY
+                WAHA_DASHBOARD_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: whatsapp-secret
+                      key: PASSWORD
+                WHATSAPP_SWAGGER_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: whatsapp-secret
+                      key: PASSWORD
+              probes:
+                liveness: &probe
+                  enabled: true
+                  type: HTTP
+                  port: *port
+                  path: /ping
+                readiness:
+                  <<: *probe
+                startup:
+                  <<: *probe
+                  spec:
+                    periodSeconds: 5
+                    failureThreshold: 30
+              resources:
+                requests:
+                  cpu: 100m
+                limits:
+                  memory: 650Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                privileged: false
+                readOnlyRootFilesystem: false
+                runAsGroup: *uid
+                runAsNonRoot: true
+                runAsUser: *uid
+                seccompProfile:
+                  type: RuntimeDefault
+      persistence:
+        whatsapp-sessions:
+          existingClaim: whatsapp-sessions
+          globalMounts:
+            - path: /tmp/waha-sessions
+        devshm:
+          type: emptyDir
+          medium: Memory
+          sizeLimit: 8Gi
+          globalMounts:
+            - path: /dev/shm
+        shared:
+          type: emptyDir
+          globalMounts:
+            - path: /shared
+        tmp:
+          type: emptyDir
+          medium: Memory
+          sizeLimit: 8Gi
+          globalMounts:
+            - path: /tmp
+        varlogs:
+          type: emptyDir
+          medium: Memory
+          sizeLimit: 8Gi
+          globalMounts:
+            - path: /var/logs
+        varrun:
+          type: emptyDir
+          medium: Memory
+          sizeLimit: 8Gi
+          globalMounts:
+            - path: /var/run
+
   - name: kopiur-pvc
     repo: oci://ghcr.io/csobrinho/helm-charts
     releaseName: whatsapp-kopiur
@@ -22,12 +142,6 @@ helmCharts:
       gid: 568
       persistence:
         whatsapp-sessions:
-          enabled: true
-          retain: true
-          storageClass: local-data
-          accessMode: ReadWriteOnce
-          size: 256Mi
-        whatsapp-media:
           enabled: true
           retain: true
           storageClass: local-data
