@@ -13,7 +13,7 @@ helmCharts:
     namespace: tools
     version: 0.1.0
     valuesInline:
-      image: ghcr.io/csobrinho/supermarket-api:main@sha256:2a79ff68e4dd3b5cbccfa4de014f6c0627f78c13e8b1d17aa9a7663d613c88d3
+      image: ghcr.io/csobrinho/supermarket-api:main@sha256:cfdc9d47ea0833243a2df5889af7513eb354ae3b50cc1fe125c97ecc77b40750
       users:
         - name: sobry
           schedule: "0 * * * *"
