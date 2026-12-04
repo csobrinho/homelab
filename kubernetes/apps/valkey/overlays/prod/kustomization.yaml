@@ -41,6 +41,23 @@ helmCharts:
             permissions: "nopass ~* &* +@all"
           dispatcharr:
             permissions: "~* &* +@all -config"
+      # Chart probes AUTH as default, which nopass rejects; ping unauthenticated instead.
+      startupProbe:
+        customProbe: &probe
+          exec:
+            command: ["sh", "-c", "valkey-cli -p 6379 ping | grep -qE '^(PONG|LOADING)'"]
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+      livenessProbe:
+        customProbe: *probe
+      readinessProbe:
+        customProbe:
+          exec:
+            command: ["sh", "-c", "valkey-cli -p 6379 ping | grep -q '^PONG'"]
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
       resources:
         requests:
           cpu: 100m
