@@ -30,6 +30,11 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?-(?<compatibility>cuda13)$"
     },
     {
+      "description": "WAHA tags are <flavor>-YYYY.M.N; docker versioning can't parse the prefix",
+      "matchPackageNames": ["devlikeapro/waha"],
+      "versioning": "regex:^(?<compatibility>noweb)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
       "matchPackageNames": ["cilium/cilium", "quay.io/cilium/cilium"],
       "enabled": false
     },
