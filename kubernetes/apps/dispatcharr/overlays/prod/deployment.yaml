@@ -76,6 +76,13 @@ spec:
               value: "6379"
             - name: REDIS_DB
               value: "1" # See kubernetes/apps/valkey/overlays/prod/kustomization.yaml
+            - name: REDIS_USER # Valkey ACL user without CONFIG.
+              value: "dispatcharr"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dispatcharr-secret
+                  key: REDIS_PASSWORD
             - name: DJANGO_SETTINGS_MODULE
               value: "dispatcharr.settings"
             - name: PYTHONUNBUFFERED
@@ -102,9 +109,16 @@ spec:
         - name: celery
           image: ghcr.io/dispatcharr/dispatcharr:0.34.1@sha256:3716ebb0aba133fe8b3d311505dc49966b7fddff742d9ab710ccd19d04658195
           command: ["/app/docker/entrypoint.celery.sh"]
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
           env:
             - name: DISPATCHARR_ENV
               value: "modular"
+            - name: DISPATCHARR_WEB_HOST # DVR reaches web via localhost, not compose's "web".
+              value: "localhost"
+            - name: DISPATCHARR_PORT
+              value: "9191"
             - name: POSTGRES_HOST
               value: "infra-pg"
             - name: POSTGRES_PORT
@@ -124,6 +138,13 @@ spec:
               value: "6379"
             - name: REDIS_DB
               value: "1" # See kubernetes/apps/valkey/overlays/prod/kustomization.yaml
+            - name: REDIS_USER # Valkey ACL user without CONFIG.
+              value: "dispatcharr"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dispatcharr-secret
+                  key: REDIS_PASSWORD
             - name: DJANGO_SETTINGS_MODULE
               value: "dispatcharr.settings"
             - name: PYTHONUNBUFFERED
