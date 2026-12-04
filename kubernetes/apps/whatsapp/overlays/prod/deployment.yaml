@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: whatsapp
-          image: devlikeapro/waha:noweb-2026.8.2@sha256:03f7781b339255c1dfd100a2b7439d59c79f3a9d645ce92940ee3a5b2d5474a0
+          image: devlikeapro/waha:noweb-2026.11.1@sha256:64aa714ae0c25441e2e94f2bcc91ad2174656c5598d7861be4052c9fe5b53022
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
