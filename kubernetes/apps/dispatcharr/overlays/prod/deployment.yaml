@@ -92,6 +92,8 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: data
+            - mountPath: /app/media
+              name: app-media
           readinessProbe:
             httpGet:
               path: /api/core/version/
@@ -154,6 +156,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: app-media # Cache dir; celery as uid 1000 can't create it in the image.
+              mountPath: /app/media
           resources:
             requests:
               cpu: 250m
@@ -187,3 +191,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: dispatcharr-data
+        - name: app-media
+          emptyDir: {}
