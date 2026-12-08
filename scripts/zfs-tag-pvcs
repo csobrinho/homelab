@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Tags each proxmox-csi zvol with its PVC as ZFS user property k8s:pvc=<namespace>/<name>.
+set -eu -o pipefail
+
+zvols=$(zfs list -H -o name -t volume)
+kubectl get pv -o jsonpath='{range .items[?(@.spec.claimRef)]}{.metadata.name} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}{end}' |
+	while read -r pv pvc; do
+		zvol=$(grep -E "/vm-9999-${pv}\$" <<<"$zvols") || continue
+		sudo zfs set "k8s:pvc=${pvc}" "$zvol"
+		echo "$zvol -> $pvc"
+	done

@@ -47,7 +47,7 @@ Both bifurcation adapters are confirmed running **4×4×4×4**. All ports negoti
 
 ### GPUs
 
-Both RTX 5090s are passed through to VM 110 (`nvidia`):
+Both RTX 5090s are passed through to Talos node `infra4` (VM 214) via PCI mappings `gpu0`/`gpu1`:
 
 - `01:00` — PCIE5, quadrant `00`
 - `81:00` — PCIE7, quadrant `80`
@@ -308,10 +308,11 @@ isn't a pool property, so it has to come from the storage definition.
 
 Different layers use different identifiers, deliberately:
 
-| Layer                   | Identifier       | Why                                                                                                              |
-| ----------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| ZFS vdevs               | `by-id` (serial) | Identifies _hardware_. `zpool status` names the drive to physically pull.                                        |
-| `/etc/fstab` (mergerfs) | `LABEL=`         | Identifies _filesystem_. Survives drive replacement — restore the fs with its label and the mount keeps working. |
+| Layer                   | Identifier          | Why                                                                                                               |
+| ----------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| ZFS vdevs               | `by-id` (serial)    | Identifies _hardware_. `zpool status` names the drive to physically pull.                                         |
+| `/etc/fstab` (mergerfs) | `LABEL=`            | Identifies _filesystem_. Survives drive replacement — restore the fs with its label and the mount keeps working.  |
+| PVC zvols               | `k8s:pvc` user prop | Maps `vm-9999-pvc-<uuid>` to `<ns>/<pvc>` without kubectl. Set by `scripts/zfs-tag-pvcs`; re-run after PVC churn. |
 
 Using by-id in fstab would mean that after a drive swap, `mount -a` silently
 skips that branch and mergerfs serves a tree with a chunk missing — which looks
@@ -397,9 +398,8 @@ layered on top of that, not a substitute for it.
 - [ ] Clear `local-zfs` content types (`pvesm set local-zfs --content ""`) —
       still shows `content rootdir`
 - [ ] Move storage definitions into Ansible, incl. the hand-applied
-      `sync=disabled` / `autotrim=on` / `acltype=posix` on `data` and the
-      `nvidia-user-data.yaml` snippet (the role currently only sets
-      compression/atime/xattr, so a rebuild would regress these)
+      `sync=disabled` / `autotrim=on` / `acltype=posix` on `data` (the role
+      currently only sets compression/atime/xattr, so a rebuild would regress these)
 - [x] Create `db` pool (interim single-disk on M2_1 `S73WNU0XA42755B`) +
       `local-db` Proxmox storage
 - [ ] Rack 2× 4TB for the `db` mirror, then rebuild `db` on the A+C mirror

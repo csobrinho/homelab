@@ -22,7 +22,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/ateodorescu/ipmi-server-standalone
-                tag: 2.7.8@sha256:c350bc0d01effb1dc87205fca208629795775cc91fa9a01be1dcdccad40add00
+                tag: 2.7.10@sha256:22d7d7ddca5989d3d4cb9e3843aa097e3f34b3e107a143345737eee87496c5a3
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles

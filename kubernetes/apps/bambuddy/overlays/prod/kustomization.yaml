@@ -109,7 +109,7 @@ helmCharts:
             bambustudio:
               image:
                 repository: ghcr.io/maziggy/bambu-studio-api
-                tag: bambuddy-0.2.4.9@sha256:28816c1373a4e95be315852aa1c6aa689924bb835ab23e5dc1b0cd683609876b
+                tag: bambuddy-1.3.2@sha256:c28c16d9e11e5d7c326e05f4fb30838e2d918e6a3c301feedbb321b56bcbf647
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
