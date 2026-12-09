@@ -283,6 +283,170 @@ helmCharts:
               app:
                 - path: /dev/shm
 
+  # Basalt (github.com/jesdga95/basalt, a Strata fork): same model, benchmarked against Strata.
+  # Shares GPU 0 with Strata: pause one to run the other. OpenAI + Anthropic API at
+  # http://basalt.llm.svc.cluster.local:8080/v1.
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    releaseName: basalt
+    version: 5.3.0
+    namespace: llm
+    valuesFile: values-empty.yaml
+    valuesInline:
+      controllers:
+        basalt:
+          strategy: Recreate
+          pod:
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: &uid-basalt 568
+              runAsGroup: *uid-basalt
+              fsGroup: *uid-basalt
+              fsGroupChangePolicy: OnRootMismatch
+              seccompProfile:
+                type: RuntimeDefault
+            resourceClaims:
+              - name: llm-gpu0
+                resourceClaimTemplateName: llm-gpu0
+            tolerations:
+              - key: nvidia.com/gpu
+                operator: Exists
+                effect: NoSchedule
+          initContainers:
+            # Basalt never downloads its pack; hf skips files already complete in --local-dir.
+            download:
+              image:
+                repository: python
+                tag: 3.13-slim
+                pullPolicy: IfNotPresent
+              command: ["sh", "-c"]
+              args:
+                - >-
+                  pip install -q --user huggingface_hub hf_xet &&
+                  ~/.local/bin/hf download jesdga/Qwen3.8-Flash-Next-Basalt
+                  Qwen3.8-FN-UD-IQ3_XXS.basalt --local-dir /data/models
+              env:
+                HOME: /data/home
+              resources:
+                requests:
+                  cpu: 500m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: ["ALL"] }
+          containers:
+            app:
+              image:
+                repository: ghcr.io/csobrinho/basalt
+                tag: v0.7.2@sha256:3b6f25dab138d83313ec12d5e5630aec18b0493f8e0bd955443055181651f1bb
+                pullPolicy: IfNotPresent
+              # Appended to the entrypoint (`basalt serve --config /data/basalt_config.json`).
+              args: ["--api-key-file", "/run/secrets/basalt/API_KEY"]
+              env:
+                TZ: America/Los_Angeles
+              probes:
+                liveness: &probe-basalt
+                  enabled: true
+                  custom: true
+                  spec:
+                    httpGet:
+                      path: /health
+                      port: &port-basalt 8080
+                    periodSeconds: 30
+                    timeoutSeconds: 10
+                    failureThreshold: 5
+                readiness:
+                  <<: *probe-basalt
+                  spec:
+                    httpGet:
+                      path: /health
+                      port: *port-basalt
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+                    failureThreshold: 3
+                startup:
+                  <<: *probe-basalt
+                  spec:
+                    httpGet:
+                      path: /health
+                      port: *port-basalt
+                    # Loading ~82GiB of experts into RAM from disk: allow 2h.
+                    periodSeconds: 20
+                    timeoutSeconds: 5
+                    failureThreshold: 360
+              resources:
+                requests:
+                  cpu: "4"
+                  # Resident experts ~82Gi + conversation cache 12Gi + checkpoints/KV.
+                  memory: 96Gi
+                limits:
+                  memory: 112Gi
+                claims:
+                  - name: llm-gpu0
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: false
+                capabilities: { drop: ["ALL"] }
+      configMaps:
+        config:
+          data:
+            # Matches Strata's settings where both have them; Basalt defaults for the rest.
+            basalt_config.json: |
+              {
+                "version": 2,
+                "models": [{ "model": "models/Qwen3.8-FN-UD-IQ3_XXS.basalt" }],
+                "engine": {
+                  "max-context": 262144,
+                  "kv": "k8v4",
+                  "max-running": 1,
+                  "resident-experts": true,
+                  "vram-reserve-mib": 5796,
+                  "conversation-cache-mib": 12288,
+                  "expert-profile-save": "/data/expert-profile-learned.bin"
+                },
+                "server": { "port": 8080 }
+              }
+      service:
+        app:
+          controller: basalt
+          ports:
+            http:
+              port: *port-basalt
+      persistence:
+        data:
+          type: persistentVolumeClaim
+          forceRename: basalt-data
+          # Re-downloadable: no kopiur backup. UD-IQ3_XXS pack 87.6GB + room for a second pack.
+          storageClass: local-data
+          accessMode: ReadWriteOnce
+          size: 250Gi
+          retain: true
+          globalMounts:
+            - path: /data
+        config:
+          type: configMap
+          identifier: config
+          advancedMounts:
+            basalt:
+              app:
+                - path: /data/basalt_config.json
+                  subPath: basalt_config.json
+                  readOnly: true
+        api-key:
+          type: secret
+          name: strata-secret # Same key as Strata.
+          advancedMounts:
+            basalt:
+              app:
+                - path: /run/secrets/basalt
+                  readOnly: true
+        tmp:
+          type: emptyDir
+          globalMounts:
+            - path: /tmp
+
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: open-webui

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Runs scripts/llm-bench in-cluster (llm ns) against <url> with API_KEY from <secret>.
+# Usage: scripts/llm-bench-run <label> <url> <secret> [llm-bench args...] | tee results.log
+set -eu -o pipefail
+
+label=$1 url=$2 secret=$3
+shift 3
+dir=$(dirname "$0")
+extra=""
+for arg in "$@"; do extra+=",\"$arg\""; done
+
+kubectl -n llm create configmap llm-bench --from-file="$dir/llm-bench" -o yaml --dry-run=client |
+	kubectl apply -f - >/dev/null
+kubectl -n llm delete pod "bench-$label" --ignore-not-found >/dev/null
+
+overrides=$(
+	cat <<EOF
+{"spec":{
+  "securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},
+  "volumes":[{"name":"bench","configMap":{"name":"llm-bench"}}],
+  "containers":[{
+    "name":"bench","image":"python:3.13-alpine",
+    "command":["python3","-u","/bench/llm-bench","--url","$url","--label","$label"$extra],
+    "env":[{"name":"API_KEY","valueFrom":{"secretKeyRef":{"name":"$secret","key":"API_KEY"}}}],
+    "volumeMounts":[{"name":"bench","mountPath":"/bench"}],
+    "resources":{"requests":{"cpu":"100m","memory":"128Mi"},"limits":{"memory":"512Mi"}},
+    "securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}
+  }]}}
+EOF
+)
+kubectl -n llm run "bench-$label" --rm -i --restart=Never --image=python:3.13-alpine \
+	--overrides="$overrides" --pod-running-timeout=10m

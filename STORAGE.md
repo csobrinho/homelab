@@ -413,6 +413,8 @@ layered on top of that, not a substitute for it.
       `data`-1 PCIE1 → PCIE2 bay 2 per Target layout)
 - [ ] Relocate `library_d2` (PCIE2 → M2_1) and reassign the two M.2 2TB drives
       to `models`
+- [ ] Once `models` exists: add `local-models` and move the LLM weight PVCs (`llm/vllm-models`,
+      `llm/strata-data`, `llm/basalt-data`, all re-downloadable) off `data`
 
 All relocations are power-down-and-reseat. ZFS imports by device ID and
 mergerfs members mount by label, so nothing needs an export/import cycle.

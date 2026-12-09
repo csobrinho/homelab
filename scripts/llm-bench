@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+# Engine-agnostic OpenAI-API bench (TTFT, prefill tok/s, decode tok/s) for Strata/Basalt/vLLM.
+# Run in-cluster via scripts/llm-bench-run (API key stays in the cluster). Restart the engine right
+# before a run so the first phase ("cold") is the first request it sees.
+import argparse
+import http.client
+import json
+import os
+import random
+import statistics
+import sys
+import time
+import urllib.parse
+
+WORDS = (
+    "the of and to in is was for on that with as by at from his her an were are which this be or "
+    "had not but first one their its new after who they have two been has more also other into "
+    "time year city during state world school some most when where between three over then war "
+    "only later many early would under such about used while known these both since three river "
+    "music family history season album film government system water country national region "
+    "village company church county early house second club team member people program research "
+    "design energy market report light power model engine memory cache signal network storage "
+    "mountain island harbor garden library bridge station valley forest ocean desert winter summer"
+).split()
+
+DECODE_TASKS = {
+    "prose": "Write a long, detailed short story about a lighthouse keeper who finds a strange map.",
+    "code": "Write a complete Python module implementing an LRU cache with TTL expiry, thread "
+    "safety, type hints, docstrings and a full pytest test suite.",
+    "json": "Produce a JSON array of 40 fictional employees, each with id, name, email, title, "
+    "department, salary, start_date and a list of 3 skills. Output only JSON.",
+}
+
+
+def filler(n_words, seed):
+    rnd = random.Random(seed)
+    out, sentence = [], []
+    for _ in range(n_words):
+        sentence.append(rnd.choice(WORDS))
+        if len(sentence) >= rnd.randint(8, 20):
+            out.append(" ".join(sentence).capitalize() + ".")
+            sentence = []
+    out.append(" ".join(sentence))
+    return " ".join(out)
+
+
+class Client:
+    def __init__(self, url, model, key, timeout):
+        u = urllib.parse.urlparse(url)
+        self.host, self.port, self.base = u.hostname, u.port or 80, u.path.rstrip("/")
+        self.model, self.key, self.timeout = model, key, timeout
+        self.ratio = 1.3  # Tokens per filler word; recalibrated from usage.prompt_tokens.
+
+    def _headers(self):
+        h = {"Content-Type": "application/json"}
+        if self.key:
+            h["Authorization"] = f"Bearer {self.key}"
+            h["x-api-key"] = self.key
+        return h
+
+    def get(self, path):
+        c = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+        c.request("GET", path, headers=self._headers())
+        r = c.getresponse()
+        body = r.read()
+        return r.status, body
+
+    def chat(self, messages, max_tokens):
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": 0,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        c = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+        t0 = time.perf_counter()
+        c.request("POST", self.base + "/chat/completions", json.dumps(body), self._headers())
+        r = c.getresponse()
+        if r.status != 200:
+            raise RuntimeError(f"HTTP {r.status}: {r.read()[:500]!r}")
+        t_first = t_last = None
+        chunks, text, usage, timings = 0, [], None, None
+        for raw in r:
+            line = raw.decode().strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            ev = json.loads(data)
+            usage = ev.get("usage") or usage
+            timings = ev.get("timings") or timings
+            for ch in ev.get("choices") or []:
+                d = ch.get("delta") or {}
+                piece = (d.get("content") or "") + (d.get("reasoning_content") or d.get("reasoning") or "")
+                if piece:
+                    now = time.perf_counter()
+                    t_first = t_first or now
+                    t_last = now
+                    chunks += 1
+                    text.append(d.get("content") or "")
+        t_end = time.perf_counter()
+        usage = usage or {}
+        ptok = usage.get("prompt_tokens")
+        ctok = usage.get("completion_tokens") or chunks
+        cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or (
+            (timings or {}).get("cache_n")
+        )
+        ttft = (t_first - t0) if t_first else None
+        decode = (ctok - 1) / (t_last - t_first) if t_first and t_last > t_first and ctok > 1 else None
+        return {
+            "ttft_s": ttft,
+            "prompt_tokens": ptok,
+            "cached_tokens": cached,
+            "completion_tokens": ctok,
+            "prefill_tps": (ptok - (cached or 0)) / ttft if ptok and ttft else None,
+            "decode_tps": decode,
+            "total_s": t_end - t0,
+            "server_timings": timings,
+            "text": "".join(text),
+        }
+
+    def prompt(self, tokens, seed, question="Summarize the text above in one sentence."):
+        doc = filler(int(tokens / self.ratio), seed)
+        return [{"role": "user", "content": f"[{seed}]\n{doc}\n\n{question}"}]
+
+
+def run(c, rows, phase, case, messages, max_tokens, rep):
+    try:
+        res = c.chat(messages, max_tokens)
+    except Exception as e:  # Keep going: one failed request shouldn't kill a 25-minute run.
+        res = {"error": str(e)}
+    row = {"phase": phase, "case": case, "rep": rep, **res}
+    row["text"] = row.get("text", "")[:60]
+    rows.append(row)
+    print(json.dumps(row), flush=True)
+    return res
+
+
+def wait_ready(c, budget):
+    t0 = time.time()
+    while time.time() - t0 < budget:
+        try:
+            if c.get("/health")[0] == 200:
+                return
+        except OSError:
+            pass
+        time.sleep(5)
+    sys.exit("engine never became healthy")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", required=True, help="OpenAI base URL, e.g. http://strata:8080/v1")
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--model", default="")
+    ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--depths", default="1024,8192,32768,131072")
+    ap.add_argument("--phases", default="cold,prefill,decode,cache,chat")
+    ap.add_argument("--timeout", type=float, default=1800)
+    a = ap.parse_args()
+
+    c = Client(a.url, a.model, os.environ.get("API_KEY", ""), a.timeout)
+    wait_ready(c, 3 * 3600)
+    if not c.model:
+        c.model = json.loads(c.get(c.base + "/models")[1])["data"][0]["id"]
+    phases, depths = a.phases.split(","), [int(d) for d in a.depths.split(",")]
+    run_id = f"{a.label}-{int(time.time())}"  # Salts every prompt: no cache carry-over between runs.
+    rows, t_start = [], time.time()
+    print(f"# {a.label} model={c.model} depths={depths} reps={a.reps}", flush=True)
+
+    if "cold" in phases:  # First request after (re)start, then the identical-size warm follow-up.
+        run(c, rows, "cold", "4k-first", c.prompt(4096, f"{run_id}-cold0"), 256, 0)
+        run(c, rows, "cold", "4k-second", c.prompt(4096, f"{run_id}-cold1"), 256, 0)
+
+    # Recalibrate tokens/word so the depth ladder lands near its targets.
+    r = c.chat(c.prompt(2000, f"{run_id}-cal"), 1)
+    if r.get("prompt_tokens"):
+        c.ratio = r["prompt_tokens"] / (2000 / c.ratio)
+
+    if "prefill" in phases:  # Unique prompt each rep: cold prefix cache, warm engine.
+        for d in depths:
+            for i in range(a.reps):
+                run(c, rows, "prefill", f"{d // 1024}k", c.prompt(d, f"{run_id}-p{d}-{i}"), 128, i)
+
+    if "decode" in phases:  # Short prompt, long output; tasks differ in draft acceptance.
+        for task, text in DECODE_TASKS.items():
+            for i in range(a.reps):
+                msg = [{"role": "user", "content": f"[{run_id}-d{i}] {text}"}]
+                run(c, rows, "decode", task, msg, 512, i)
+
+    if "cache" in phases:  # Follow-up turn on a long doc: prompt-cache hit (hybrid model: append only).
+        for d in [x for x in depths if x >= 32768]:
+            msgs = c.prompt(d, f"{run_id}-c{d}")
+            prime = run(c, rows, "cache", f"{d // 1024}k-prime", msgs, 64, 0)
+            for i in range(a.reps):
+                q = f"List {i + 3} distinct words that appear in the text above."
+                turn = [{"role": "assistant", "content": prime.get("text") or "ok"},
+                        {"role": "user", "content": q}]
+                run(c, rows, "cache", f"{d // 1024}k-followup", msgs + turn, 64, i)
+
+    if "chat" in phases:  # Two 16K conversations interleaved: parked-conversation resume.
+        convs = {k: c.prompt(16384, f"{run_id}-chat{k}") for k in "AB"}
+        for turn in range(3):
+            for k in "AB":
+                res = run(c, rows, "chat", f"turn{turn}-{k}", convs[k], 128, turn)
+                convs[k] = convs[k] + [
+                    {"role": "assistant", "content": res.get("text") or "ok"},
+                    {"role": "user", "content": f"Now give point {turn + 2} about the text."},
+                ]
+
+    print(f"\n# summary {a.label} ({time.time() - t_start:.0f}s) median of reps", flush=True)
+    print("| phase | case | n | prompt tok | cached tok | TTFT s | prefill tok/s | decode tok/s |")
+    print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    groups = {}
+    for row in rows:
+        groups.setdefault((row["phase"], row["case"]), []).append(row)
+
+    def med(rs, k, fmt):
+        v = [r[k] for r in rs if r.get(k) is not None]
+        return fmt.format(statistics.median(v)) if v else "-"
+
+    for (phase, case), rs in groups.items():
+        print(
+            f"| {phase} | {case} | {len(rs)} | {med(rs, 'prompt_tokens', '{:.0f}')} "
+            f"| {med(rs, 'cached_tokens', '{:.0f}')} "
+            f"| {med(rs, 'ttft_s', '{:.2f}')} | {med(rs, 'prefill_tps', '{:.0f}')} "
+            f"| {med(rs, 'decode_tps', '{:.1f}')} |"
+        )
+
+
+if __name__ == "__main__":
+    main()
