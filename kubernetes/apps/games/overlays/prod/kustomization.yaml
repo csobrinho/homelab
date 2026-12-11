@@ -73,7 +73,7 @@ helmCharts:
               image:
                 repository: ghcr.io/csobrinho/wolf-nvidia-driver
                 # Keep in sync with talos/versions.yaml (.version.talos).
-                tag: v1.14.7@sha256:10e20f0789e59ed3fe76e771a4a771365da23529101cb026904aedf1dd4521f1
+                tag: v1.14.8@sha256:e4448f06f5d3de9819907124463078904f421f003062983cb176af0c27ef1747
                 pullPolicy: IfNotPresent
               command: ["sh", "-ec"]
               args:
