@@ -1,6 +1,5 @@
-# From https://github.com/trueforge-org/truecharts/blob/master/charts/library/common/values.yaml
-# From https://github.com/trueforge-org/truecharts/blob/master/charts/stable/mealie/values.yaml
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -9,32 +8,55 @@ resources:
   - ingress-route.yaml
 
 helmCharts:
-  - name: mealie
-    repo: https://jvalskis.github.io/mealie-helm/
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: mealie
+    version: 5.4.0
     namespace: mealie
-    version: 2.0.0
-    includeCRDs: true
+    valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        main:
+        mealie:
           containers:
-            main:
+            app:
               image:
                 repository: ghcr.io/mealie-recipes/mealie
                 tag: v3.32.0@sha256:fcf6e2da559d9cc5f8409218c735a5d95d41ba3dfb1796013807acea8258a112
+                pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
                 BASE_URL: mealie.sobrinho.pt
+              probes:
+                # Same endpoint as the upstream image healthcheck.
+                liveness: &probe
+                  enabled: true
+                  type: HTTP
+                  port: &port 9000
+                  path: /api/app/about
+                  spec:
+                    timeoutSeconds: 5
+                readiness:
+                  <<: *probe
+                startup:
+                  <<: *probe
+                  spec:
+                    timeoutSeconds: 5
+                    periodSeconds: 5
+                    failureThreshold: 60
+      defaultPodOptions:
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+      service:
+        app:
+          primary: true
+          ports:
+            http:
+              port: *port
       persistence:
         data:
-          enabled: true
           existingClaim: mealie-data
-          advancedMounts:
-            main: # the controller with the "main" identifier
-              main: # the container with the "main" identifier
-                - path: /app/data/
-                  readOnly: false
+          globalMounts:
+            - path: /app/data
 
   - name: kopiur-pvc
     repo: oci://ghcr.io/csobrinho/helm-charts
