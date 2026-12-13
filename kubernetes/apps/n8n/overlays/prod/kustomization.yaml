@@ -80,7 +80,7 @@ helmCharts:
                 key: runners-auth-token
         initContainers:
           - name: task-runners
-            image: ghcr.io/n8n-io/runners:3.5.4@sha256:5c8e45754d04e6ebc72192d43b3a7bd48223d085c027b64ad243dbbcf7633af3
+            image: ghcr.io/n8n-io/runners:3.6.2@sha256:a0c4fe39928da81c825a90d34efba1973e6d0f1a886014f023e60992a267f81c
             restartPolicy: Always
             env:
               - name: N8N_RUNNERS_TASK_BROKER_URI
