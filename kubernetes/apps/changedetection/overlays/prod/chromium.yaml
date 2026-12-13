@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: chromium
-          image: ghcr.io/browserless/chromium:v2.65.0@sha256:784631e25cb9648655e7d559c22be917e7e849db496b0f1761520522be2a9208
+          image: ghcr.io/browserless/chromium:v2.66.0@sha256:8682b53d1709109055daa0a9f55e3d9253210c902749d696469ed90fcf357429
           ports:
             - containerPort: 3000
           env:
