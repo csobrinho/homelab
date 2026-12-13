@@ -41,7 +41,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/linuxserver/faster-whisper
-                tag: gpu-v3.10.1-ls82@sha256:78ed67fa2c282ee21b52db84545ebf6d802689279e85faefc155fe4f2c4badec
+                tag: gpu-v3.12.0-ls84@sha256:366471e3c4bf0c39de4a5647125ca746d7a0ecdcf2f9679892a9c303645bda66
                 pullPolicy: IfNotPresent
               # Upstream's s6 run script minus s6 (needs root), so it runs as 568 read-only.
               command:
