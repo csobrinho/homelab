@@ -340,7 +340,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/csobrinho/basalt
-                tag: v0.7.2@sha256:3b6f25dab138d83313ec12d5e5630aec18b0493f8e0bd955443055181651f1bb
+                tag: v0.7.3@sha256:2e5a994a57890b519ba37d088278d1a603fb89b96cda08c1a504eaae0e434108
                 pullPolicy: IfNotPresent
               # Appended to the entrypoint (`basalt serve --config /data/basalt_config.json`).
               args: ["--api-key-file", "/run/secrets/basalt/API_KEY"]
