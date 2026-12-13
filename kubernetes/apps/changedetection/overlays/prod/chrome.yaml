@@ -16,7 +16,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: chrome
-          image: ghcr.io/browserless/chrome:v2.65.0@sha256:11b4e1d310021bb37331f0eee50d0a4acc5ace44508a1b68aefc026a6ec9bab0
+          image: ghcr.io/browserless/chrome:v2.66.0@sha256:13e2d7e1703eedb64a7fea835164fc463647ea6c8ada2bbcbbe58d4c29f09687
           ports:
             - containerPort: 3000
           env:
