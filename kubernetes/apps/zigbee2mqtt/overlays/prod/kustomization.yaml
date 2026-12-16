@@ -53,7 +53,7 @@ helmCharts:
                 ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: ember
                 ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE: "115200"
                 ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS: "false"
-                ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtt://mosquitto.mosquitto.svc.cluster.local:1883
+                ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtt://infra-mqtt:1883
                 ZIGBEE2MQTT_CONFIG_MQTT_USER:
                   valueFrom:
                     secretKeyRef:
