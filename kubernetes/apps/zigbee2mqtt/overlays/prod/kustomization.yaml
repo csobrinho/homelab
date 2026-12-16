@@ -68,8 +68,6 @@ helmCharts:
                 ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: "true"
                 ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: &port 8080
                 ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT: '["console"]'
-                # TODO: drop after the ZHA cutover; logs the adapter's network params at init.
-                ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_LEVEL: debug
                 # Skip the first-run onboarding web page; config comes from env.
                 Z2M_ONBOARD_NO_SERVER: "1"
               probes:
