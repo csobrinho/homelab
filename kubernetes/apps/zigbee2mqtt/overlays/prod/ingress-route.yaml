@@ -1,0 +1,32 @@
+kind: IngressRoute
+apiVersion: traefik.io/v1alpha1
+metadata:
+  name: zigbee2mqtt-ingress
+  namespace: home-assistant
+  annotations:
+    external-dns.kubernetes.io/target: infra-int
+spec:
+  entryPoints:
+    - websecure
+    - websecure-ext
+  routes:
+    - match: Host(`zigbee.sobrinho.pt`)
+      kind: Rule
+      services:
+        - name: zigbee2mqtt
+          port: http
+  tls:
+    secretName: zigbee2mqtt-cert
+---
+kind: Certificate
+apiVersion: cert-manager.io/v1
+metadata:
+  name: zigbee2mqtt-cert
+  namespace: home-assistant
+spec:
+  secretName: zigbee2mqtt-cert
+  dnsNames:
+    - zigbee.sobrinho.pt
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer

@@ -1,0 +1,127 @@
+# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
+# From https://www.zigbee2mqtt.io/guide/configuration/
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - ingress-route.yaml
+  - secrets/zigbee2mqtt-secret-enc.yaml
+
+helmCharts:
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    releaseName: zigbee2mqtt
+    version: 5.4.0
+    namespace: home-assistant
+    valuesFile: values-empty.yaml
+    valuesInline:
+      defaultPodOptions:
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+        securityContext:
+          fsGroup: &uid 568
+          fsGroupChangePolicy: OnRootMismatch
+      controllers:
+        zigbee2mqtt:
+          # Parked until /app/data is seeded with the ZHA network; an empty config forms a new one.
+          replicas: 0
+          strategy: Recreate
+          defaultContainerOptions:
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              privileged: false
+              readOnlyRootFilesystem: true
+              runAsGroup: *uid
+              runAsNonRoot: true
+              runAsUser: *uid
+              seccompProfile:
+                type: RuntimeDefault
+          containers:
+            app:
+              image:
+                repository: ghcr.io/koenkk/zigbee2mqtt
+                tag: 2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
+                pullPolicy: IfNotPresent
+              env:
+                TZ: America/Los_Angeles
+                ZIGBEE2MQTT_DATA: /app/data
+                # Overrides configuration.yaml; network keys live in it on the PVC.
+                ZIGBEE2MQTT_CONFIG_SERIAL_PORT: /dev/zigbee
+                ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: ember
+                ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE: "115200"
+                ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS: "false"
+                ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtt://mosquitto.mosquitto.svc.cluster.local:1883
+                ZIGBEE2MQTT_CONFIG_MQTT_USER:
+                  valueFrom:
+                    secretKeyRef:
+                      name: zigbee2mqtt-secret
+                      key: mqtt_user
+                ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: zigbee2mqtt-secret
+                      key: mqtt_password
+                ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED: "true"
+                ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: "true"
+                ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: &port 8080
+                ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT: '["console"]'
+                # TODO: drop after the ZHA cutover; logs the adapter's network params at init.
+                ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_LEVEL: debug
+                # Skip the first-run onboarding web page; config comes from env.
+                Z2M_ONBOARD_NO_SERVER: "1"
+              probes:
+                liveness:
+                  enabled: true
+                readiness:
+                  enabled: true
+                startup:
+                  enabled: true
+                  spec:
+                    periodSeconds: 5
+                    failureThreshold: 60
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+                  devic.es/zigbee: 1
+      service:
+        app:
+          controller: zigbee2mqtt
+          ports:
+            http:
+              port: *port
+      persistence:
+        data:
+          existingClaim: zigbee2mqtt-data
+          globalMounts:
+            - path: /app/data
+        tmp:
+          type: emptyDir
+          globalMounts:
+            - path: /tmp
+
+  - name: kopiur-pvc
+    repo: oci://ghcr.io/csobrinho/helm-charts
+    releaseName: zigbee2mqtt-kopiur
+    namespace: home-assistant
+    version: 0.1.0
+    valuesInline:
+      # yaml-language-server: $schema=https://raw.githubusercontent.com/csobrinho/helm-charts/refs/heads/main/charts/kopiur-pvc/values.schema.json
+      uid: 568
+      gid: 568
+      persistence:
+        zigbee2mqtt-data:
+          retain: true
+          accessMode: ReadWriteOnce
+          size: 512Mi
+          storageClass: local-data
+
+components:
+  - ../../../../components/disable-revision-history
