@@ -14,7 +14,7 @@ helmCharts:
     repo: https://windmill-labs.github.io/windmill-helm-charts/
     releaseName: windmill
     namespace: windmill
-    version: 4.0.369
+    version: 4.0.370
     includeCRDs: true
     valuesInline:
       postgresql:
