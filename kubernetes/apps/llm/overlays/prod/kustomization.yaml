@@ -284,7 +284,7 @@ helmCharts:
                 - path: /dev/shm
 
   # Basalt (github.com/jesdga95/basalt, a Strata fork): same model, benchmarked against Strata.
-  # Shares GPU 0 with Strata: pause one to run the other. OpenAI + Anthropic API at
+  # Shares GPU 0 with Strata: only one runs at a time. OpenAI + Anthropic API at
   # http://basalt.llm.svc.cluster.local:8080/v1.
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
@@ -295,6 +295,7 @@ helmCharts:
     valuesInline:
       controllers:
         basalt:
+          replicas: 0 # Off: Strata has GPU 0.
           strategy: Recreate
           pod:
             securityContext:
