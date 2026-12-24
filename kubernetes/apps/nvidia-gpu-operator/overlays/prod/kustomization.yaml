@@ -6,7 +6,6 @@ namespace: nvidia-gpu-operator
 
 resources:
   - ../../base
-  - dcgm-exporter-dra-rbac.yaml
   - kernel-module-params.yaml
 
 helmCharts:
@@ -36,11 +35,6 @@ helmCharts:
       # Off: dra-driver-nvidia-gpu (below) allocates GPUs; both would double-book.
       devicePlugin:
         enabled: false
-      dcgmExporter:
-        env:
-          # Pod labels via ResourceClaims; needs dcgm-exporter-dra-rbac.yaml.
-          - name: KUBERNETES_ENABLE_DRA
-            value: "true"
       validator:
         plugin:
           env:
