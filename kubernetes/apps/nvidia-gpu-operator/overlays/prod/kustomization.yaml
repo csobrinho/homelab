@@ -23,8 +23,14 @@ helmCharts:
         enable: false # Already installed.
         # TODO: kernelModuleConfig:
         #   name: "kernel-module-params" # With power saving attributes.
+      # Talos 1.15 extension dropped nvidia-container-runtime; operator installs the toolkit
+      # under writable /var and hooks containerd via NRI (no RuntimeClass).
       toolkit:
-        enabled: false
+        enabled: true
+        installDir: /var/lib/nvidia
+      cdi:
+        enabled: true
+        nriPluginEnabled: true
       hostPaths:
         driverInstallDir: /usr/local # where Talos puts the driver.
       # Off: dra-driver-nvidia-gpu (below) allocates GPUs; both would double-book.
