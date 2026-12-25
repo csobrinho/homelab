@@ -205,7 +205,7 @@ helmCharts:
               # Runs as root, like upstream's compose.
               image:
                 repository: ghcr.io/wilbowes/echomuse-controller
-                tag: 2.28.0@sha256:7d35dbdf9551718591f2049d66eba91385dacc8f8538c7c0e63839a982829d54
+                tag: 2.29.0@sha256:68d247575946fa84271b46020ac4a18b0065ba26ace3b4343d5613ab64c0bc75
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
