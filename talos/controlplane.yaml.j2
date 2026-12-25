@@ -44,7 +44,6 @@ apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 certExtraSANs:
   - infra-adm
-  - infra-k8s # old endpoint name; drop once no kubeconfig uses it
   - 10.10.10.10
   - 10.10.2.11
   - 10.10.2.12

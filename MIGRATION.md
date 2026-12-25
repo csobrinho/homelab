@@ -10,7 +10,7 @@ Moving the homelab off the old k3s cluster onto Talos Linux. Work happens on the
 | Networks      | nodes/infra `10.10.2.0/24`; VIPs `10.10.10.0/24` (BGP-routed)                         |
 | Control plane | 3 dedicated VMs `infra1/2/3` on Proxmox `infra-vm`, `10.10.2.11-13/24`                |
 | Workers       | more Proxmox VMs on the EPYC host, and RPi5 nodes (**arm64**) — all on `10.10.2.0/24` |
-| Endpoint      | `infra-k8s` round-robin DNS + KubePrism; API VIP via Cilium BGP later                 |
+| Endpoint      | `infra-adm`: StaticHostConfig on nodes, Cilium BGP VIP 10.10.10.10 for clients        |
 | CNI           | Cilium, native routing + BGP peering with the UniFi gw (AS65000 @ `10.10.2.1`)        |
 | GitOps        | ArgoCD app-of-apps from `bootstrap/`                                                  |
 | Provisioning  | `tofu/` (bpg/proxmox); Talos config `talos/` via `just talos`                         |
@@ -26,7 +26,8 @@ Moving the homelab off the old k3s cluster onto Talos Linux. Work happens on the
 - [x] Cluster bootstrapped — etcd up, k8s `v1.37.0`
 - [x] **A.** Cilium deployed — nodes Ready
 - [ ] **A'.** Delete the dead bare-metal config from `talos/cluster.yaml.j2`
-- [ ] **B.** Drop the `kube-api-proxy` socat — TEST Talos 1.14 native BGP anycast VIP
+- [x] **B.** Drop the `kube-api-proxy` socat — done: `infra-adm` VIP is a Cilium LB Service selecting the
+      host-network kube-apiservers (Talos BGP would collide with Cilium's gateway peering)
 - [ ] **C.** Bootstrap CRDs (wave 0)
 - [ ] **D.** Deploy CoreDNS
 - [ ] **E.** Deploy ArgoCD → hand off to `bootstrap/root-app`
@@ -58,9 +59,6 @@ extension and un-TODO the `drbd*` `KernelModuleConfig` blocks.
 
 Other config cleanup (from the 2026-08-31 review, deferred):
 
-- `apps/cilium/overlays/prod/frr.conf` — neighbors are `10.10.2.31–38`; actual
-  scheme is CP `infra1-3` `.11–.13`, workers `infra4-7` `.14–.17`. Reconcile
-  (Cilium BGP peers from worker node IPs).
 - etcd `listen-metrics-urls: http://0.0.0.0:2381` (`controlplane.yaml.j2`) is
   unauthenticated on all interfaces. Once Prometheus exists, either restrict via
   a Talos ingress firewall rule (fleet-wide, port 2381 ← `10.10.2.0/24`) or move
@@ -178,7 +176,7 @@ modules` on first boot) and is tainted `nvidia.com/gpu=present:NoSchedule`.
 - **talosconfig:**
     ```sh
     sops decrypt talos/secrets.yaml > /tmp/s.yaml
-    talosctl gen config main https://infra-k8s:6443 --with-secrets /tmp/s.yaml \
+    talosctl gen config main https://infra-adm:6443 --with-secrets /tmp/s.yaml \
       --talos-version "$(yq -r .version.talos talos/versions.yaml)" \
       --output-types talosconfig -o talosconfig
     rm /tmp/s.yaml
