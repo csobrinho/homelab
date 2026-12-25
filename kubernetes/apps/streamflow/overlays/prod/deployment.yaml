@@ -21,7 +21,7 @@ spec:
         fsGroup: 568
       containers:
         - name: streamflow
-          image: ghcr.io/krinkuto11/streamflow:2.9.0@sha256:9cb956ffd08060a01970d96cf17b881e4534f5a120d8f2267910a76646a794ec
+          image: ghcr.io/krinkuto11/streamflow:2.11.1@sha256:0ee32ab7134dcb869f8d6c12a12a7c9956fc3f89da6e77a85615a95d3d8d38b0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
