@@ -40,4 +40,4 @@ log lvl msg *args:
 # merged in too, exposing {{ version.talos }} and {{ version.kubernetes }}.
 [private]
 template file *args:
-    minijinja-cli -f yaml "{{ file }}" <(sops decrypt "{{ justfile_directory() }}/talos/secrets.yaml" | yq '{"sops": .}') "{{ justfile_directory() }}/talos/versions.yaml" {{ args }}
+    minijinja-cli -f yaml "{{ file }}" <(sops decrypt "{{ justfile_directory() }}/talos/secrets.yaml" | yq '{"sops": ., "pem": {"etcd": (.certs.etcd | map_values(@base64d))}}') "{{ justfile_directory() }}/talos/versions.yaml" {{ args }}

@@ -13,16 +13,24 @@ cluster:
   aggregatorCA:
     crt: {{ sops.certs.k8saggregator.crt }}
     key: {{ sops.certs.k8saggregator.key }}
-  etcd:
-    advertisedSubnets:
-      - 10.10.2.0/24
-    ca:
-      crt: {{ sops.certs.etcd.crt }}
-      key: {{ sops.certs.etcd.key }}
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
   serviceAccount:
     key: {{ sops.certs.k8sserviceaccount.key }}
+---
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+# Raw PEM here, unlike the base64 v1alpha1 ca fields; `pem` is decoded in the template recipe.
+issuingCA:
+  cert: |
+    {{ pem.etcd.crt | indent(4) }}
+  key: |
+    {{ pem.etcd.key | indent(4) }}
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.10.2.0/24
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
@@ -35,8 +43,8 @@ taints:
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 certExtraSANs:
-  - infra-k8s
   - infra-adm
+  - infra-k8s # old endpoint name; drop once no kubeconfig uses it
   - 10.10.10.10
   - 10.10.2.11
   - 10.10.2.12

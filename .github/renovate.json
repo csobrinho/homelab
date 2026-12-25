@@ -63,6 +63,7 @@
       "matchManagers": ["mise"],
       "matchDepNames": ["talos"],
       "groupName": "talos",
+      "minimumReleaseAge": "0 days",
       "automerge": false
     },
     {

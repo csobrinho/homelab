@@ -5,6 +5,8 @@ machine:
   # supplies machine.ca.crt, but repeating it here keeps the role patch honest.
   ca:
     crt: {{ sops.certs.os.crt }}
+  features:
+    trustdCheckExtKeyUsage: true # needs every control plane on 1.15+
 ---
 # Stable /dev names for passed-through USB sticks (same 1a86:55d4 id, so match on product string).
 # GROUP 568 lets non-root pods (568:568) open them.

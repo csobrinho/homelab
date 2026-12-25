@@ -13,7 +13,7 @@ cluster:
     crt: {{ sops.certs.k8s.crt }}
   clusterName: main
   controlPlane:
-    endpoint: https://infra-k8s:6443
+    endpoint: https://infra-adm:6443
   token: {{ sops.secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
@@ -22,25 +22,33 @@ name: net0
 selector:
   match: link.driver == "virtio_net" # single virtio NIC on the Proxmox VM
 ---
-# infra-k8s is the control-plane endpoint. Resolve it locally so bring-up does
-# not depend on external DNS; the three entries give client-side failover.
+# infra-adm is the control-plane endpoint. Resolve it locally to the CP nodes so bring-up does
+# not depend on external DNS or the 10.10.10.10 VIP; the three entries give client-side failover.
 apiVersion: v1alpha1
 kind: StaticHostConfig
 name: 10.10.2.11
 hostnames:
-  - infra-k8s
+  - infra-adm
 ---
 apiVersion: v1alpha1
 kind: StaticHostConfig
 name: 10.10.2.12
 hostnames:
-  - infra-k8s
+  - infra-adm
 ---
 apiVersion: v1alpha1
 kind: StaticHostConfig
 name: 10.10.2.13
 hostnames:
-  - infra-k8s
+  - infra-adm
+---
+# Talos-internal joins (trustd, etcd) without discovery.talos.dev or Kubernetes.
+apiVersion: v1alpha1
+kind: StaticEndpointsConfig
+addresses:
+  - 10.10.2.11
+  - 10.10.2.12
+  - 10.10.2.13
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -124,7 +132,6 @@ params:
   user.max_user_namespaces: "11255"
 ---
 # Read by the nfsrahead extension's udev rule on each NFS bdi; 128 KiB default starves Plex reads.
-# Ignored on v1.14.x (bundled nfs4=16000), honoured once siderolabs/extensions#1255 ships.
 apiVersion: v1alpha1
 kind: EtcFileConfig
 name: nfs.conf
@@ -189,3 +196,4 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true # /readyz instead of TCP; default only for 1.15-generated configs
