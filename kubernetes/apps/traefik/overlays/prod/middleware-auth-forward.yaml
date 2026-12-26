@@ -1,91 +1,19 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: middleware-auth-forward
-  namespace: traefik
-  annotations:
-    reloader.stakater.com/auto: "true"
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: middleware-auth-forward
-  template:
-    metadata:
-      labels:
-        app: middleware-auth-forward
-    spec:
-      terminationGracePeriodSeconds: 60
-      containers:
-        - image: thomseddon/traefik-forward-auth:2.2.0@sha256:e875194d67e21c077f3de0b9d315bb3023a226f2cac81ddd9d02a4250ed89b4b
-          name: middleware-auth-forward
-          resources:
-            requests:
-              cpu: 10m
-            limits:
-              memory: 256Mi
-          ports:
-            - containerPort: 4181
-              protocol: TCP
-          env:
-            - name: CONFIG
-              value: /config
-            - name: COOKIE_DOMAIN
-              value: sobrinho.pt
-            - name: AUTH_HOST
-              value: auth.sobrinho.pt
-            - name: INSECURE_COOKIE
-              value: "false"
-            - name: LOG_LEVEL
-              value: trace
-            - name: LOG_FORMAT
-              value: pretty
-            - name: PROVIDERS_GOOGLE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: middleware-auth-forward-secret
-                  key: google-client-id
-            - name: PROVIDERS_GOOGLE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: middleware-auth-forward-secret
-                  key: google-client-secret
-            - name: SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: middleware-auth-forward-secret
-                  key: secret
-            - name: WHITELIST
-              valueFrom:
-                secretKeyRef:
-                  name: middleware-auth-forward-secret
-                  key: whitelist
-          volumeMounts:
-            - name: middleware-auth-forward-config
-              mountPath: /config
-              subPath: middleware-auth-forward.ini
-      volumes:
-        - name: middleware-auth-forward-config
-          configMap:
-            name: middleware-auth-forward-config
-        - name: middleware-auth-forward-secret
-          secret:
-            secretName: middleware-auth-forward-secret
----
-apiVersion: v1
-kind: Service
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/middleware_v1alpha1.json
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
 metadata:
   name: middleware-auth-forward
   namespace: traefik
 spec:
-  type: ClusterIP
-  ports:
-    - name: auth-http
-      port: 4181
-      targetPort: 4181
-  selector:
-    app: middleware-auth-forward
+  forwardAuth:
+    address: http://middleware-auth-forward.traefik.svc.cluster.local:3000/api/auth/traefik
+    maxResponseBodySize: 2097152
+    authResponseHeaders:
+      - Remote-User
+      - Remote-Email
+      - Remote-Name
 ---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/ingressroute_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -95,24 +23,11 @@ metadata:
     external-dns.kubernetes.io/target: infra-int
 spec:
   entryPoints:
-    - websecure
+    # - websecure # No auth middleware on websecure, so no logins to serve there.
     - websecure-ext
   routes:
     - match: Host(`auth.sobrinho.pt`)
       kind: Rule
       services:
         - name: middleware-auth-forward
-          port: 4181
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: middleware-auth-forward
-  namespace: traefik
-spec:
-  forwardAuth:
-    address: http://middleware-auth-forward:4181
-    trustForwardHeader: true
-    maxResponseBodySize: 2097152
-    authResponseHeaders:
-      - X-Forwarded-User
+          port: 3000

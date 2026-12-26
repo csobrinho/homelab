@@ -19,8 +19,11 @@ resources:
 configMapGenerator:
   - name: middleware-auth-forward-config
     namespace: traefik
-    files:
-      - rules/middleware-auth-forward.ini
+    envs:
+      - rules/middleware-auth-forward.properties
+      - rules/middleware-auth-forward-apps-auth.properties
+      - rules/middleware-auth-forward-apps-homeassistant.properties
+      - rules/middleware-auth-forward-apps-plex.properties
 
 helmCharts:
   - name: traefik
@@ -32,6 +35,88 @@ helmCharts:
     valuesFile: values.yaml
     apiVersions:
       - monitoring.coreos.com/v1
+
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    releaseName: middleware-auth-forward
+    version: 5.4.0
+    namespace: traefik
+    valuesFile: values-empty.yaml
+    valuesInline:
+      controllers:
+        middleware-auth-forward:
+          annotations:
+            reloader.stakater.com/auto: "true"
+          strategy: RollingUpdate
+          initContainers:
+            # Warning: An empty whitelist makes tinyauth admit any Google account.
+            check-whitelist:
+              image:
+                repository: busybox
+                tag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+              command: ["grep", "-qF", "@sobrinho.pt", "/secrets/whitelist"]
+              securityContext: &security-context
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          containers:
+            app:
+              image:
+                repository: ghcr.io/tinyauthapp/tinyauth
+                tag: v5.2.0-distroless@sha256:aff752a57511f9346109b4d427c132db71dfa480138698e1f42feaf335f7cda9
+              envFrom:
+                - configMapRef:
+                    name: middleware-auth-forward-config
+              env:
+                TINYAUTH_OAUTH_PROVIDERS_google_CLIENTID:
+                  valueFrom:
+                    secretKeyRef:
+                      name: middleware-auth-forward-secret
+                      key: google-client-id
+              probes:
+                liveness: &probe
+                  enabled: true
+                  custom: true
+                  spec:
+                    httpGet:
+                      path: /api/healthz
+                      port: &port 3000
+                readiness: *probe
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              securityContext: *security-context
+      defaultPodOptions:
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: &uid 65532
+          runAsGroup: *uid
+          seccompProfile:
+            type: RuntimeDefault
+      service:
+        app:
+          controller: middleware-auth-forward
+          ports:
+            http:
+              port: *port
+      persistence:
+        data:
+          type: emptyDir
+        secrets:
+          type: secret
+          name: middleware-auth-forward-secret
+          items:
+            - key: google-client-secret
+              path: google-client-secret
+            - key: whitelist
+              path: whitelist
+          globalMounts:
+            - readOnly: true
 
 components:
   - ../../../../components/disable-revision-history
