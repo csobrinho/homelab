@@ -15,21 +15,3 @@ spec:
       services:
         - name: http-echo
           port: main
-  tls:
-    secretName: http-echo-cert
-    options:
-      name: mtls-none
-      namespace: traefik
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: http-echo-cert
-  namespace: tools
-spec:
-  secretName: http-echo-cert
-  dnsNames:
-    - test.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer
