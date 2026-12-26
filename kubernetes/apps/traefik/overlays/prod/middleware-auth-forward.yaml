@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/middleware_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -12,6 +13,7 @@ spec:
       - Remote-Email
       - Remote-Name
 ---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/ingressroute_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
