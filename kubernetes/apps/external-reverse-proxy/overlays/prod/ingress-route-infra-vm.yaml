@@ -17,9 +17,9 @@ spec:
           port: 8006
           scheme: https
           serversTransport: traefik-transport-insecure@kubernetescrd
-  tls:
-    secretName: infra-vm-cert
 ---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/certificate_v1.json
+# Installed manually on the device for direct LAN access; external access goes via traefik.
 kind: Certificate
 apiVersion: cert-manager.io/v1
 metadata:

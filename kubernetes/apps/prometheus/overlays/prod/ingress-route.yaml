@@ -20,19 +20,3 @@ spec:
       services:
         - name: kube-prometheus-stack-alertmanager
           port: http-web
-  tls:
-    secretName: prometheus-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: prometheus-cert
-  namespace: o11y
-spec:
-  secretName: prometheus-cert
-  dnsNames:
-    - prometheus.sobrinho.pt
-    - alertmanager.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

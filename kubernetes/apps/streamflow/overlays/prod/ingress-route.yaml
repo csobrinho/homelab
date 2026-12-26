@@ -15,18 +15,3 @@ spec:
       services:
         - name: streamflow
           port: main
-  tls:
-    secretName: streamflow-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: streamflow-cert
-  namespace: media
-spec:
-  secretName: streamflow-cert
-  dnsNames:
-    - streamflow.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

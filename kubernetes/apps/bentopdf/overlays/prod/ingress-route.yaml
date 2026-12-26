@@ -17,8 +17,6 @@ spec:
       services:
         - name: bentopdf
           port: http
-  tls:
-    secretName: bentopdf-cert
 ---
 kind: Middleware
 apiVersion: traefik.io/v1alpha1
@@ -30,16 +28,3 @@ spec:
     customResponseHeaders:
       Cross-Origin-Opener-Policy: same-origin
       Cross-Origin-Embedder-Policy: require-corp
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: bentopdf-cert
-  namespace: tools
-spec:
-  secretName: bentopdf-cert
-  dnsNames:
-    - pdf.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

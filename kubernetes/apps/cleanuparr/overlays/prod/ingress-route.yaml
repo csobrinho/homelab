@@ -15,18 +15,3 @@ spec:
       services:
         - name: cleanuparr
           port: app
-  tls:
-    secretName: cleanuparr-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: cleanuparr-cert
-  namespace: media
-spec:
-  secretName: cleanuparr-cert
-  dnsNames:
-    - cleanuparr.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

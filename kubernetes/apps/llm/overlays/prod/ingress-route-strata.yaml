@@ -16,19 +16,3 @@ spec:
       services:
         - name: strata
           port: http
-  tls:
-    secretName: strata-cert
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: strata-cert
-  namespace: llm
-spec:
-  secretName: strata-cert
-  dnsNames:
-    - strata.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

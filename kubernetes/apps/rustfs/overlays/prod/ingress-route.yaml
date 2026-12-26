@@ -15,8 +15,6 @@ spec:
       services:
         - name: rustfs
           port: s3
-  tls:
-    secretName: rustfs-cert
 ---
 # Web console — rustfs.sobrinho.pt
 kind: IngressRoute
@@ -36,19 +34,3 @@ spec:
       services:
         - name: rustfs
           port: console
-  tls:
-    secretName: rustfs-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: rustfs-cert
-  namespace: rustfs
-spec:
-  secretName: rustfs-cert
-  dnsNames:
-    - s3.sobrinho.pt
-    - rustfs.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

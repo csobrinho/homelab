@@ -15,18 +15,3 @@ spec:
       services:
         - name: grafana-service
           port: grafana
-  tls:
-    secretName: grafana-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: grafana-cert
-  namespace: o11y
-spec:
-  secretName: grafana-cert
-  dnsNames:
-    - grafana.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

@@ -16,19 +16,3 @@ spec:
       services:
         - name: open-webui
           port: http
-  tls:
-    secretName: open-webui-cert
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: open-webui-cert
-  namespace: llm
-spec:
-  secretName: open-webui-cert
-  dnsNames:
-    - llm.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

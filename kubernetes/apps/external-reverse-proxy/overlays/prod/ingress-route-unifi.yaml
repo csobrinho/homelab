@@ -17,9 +17,8 @@ spec:
           port: 443
           scheme: https
           serversTransport: traefik-transport-insecure@kubernetescrd
-  tls:
-    secretName: unifi-cert
 ---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/certificate_v1.json
 kind: Certificate
 apiVersion: cert-manager.io/v1
 metadata:

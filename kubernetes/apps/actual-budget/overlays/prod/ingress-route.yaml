@@ -16,19 +16,3 @@ spec:
       services:
         - name: actual-budget
           port: http
-  tls:
-    secretName: actual-budget-cert
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: actual-budget-cert
-  namespace: actual-budget
-spec:
-  secretName: actual-budget-cert
-  dnsNames:
-    - budget.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

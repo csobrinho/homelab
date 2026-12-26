@@ -28,18 +28,3 @@ spec:
       services:
         - name: windmill-app
           port: 8000
-  tls:
-    secretName: windmill-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: windmill-cert
-  namespace: windmill
-spec:
-  secretName: windmill-cert
-  dnsNames:
-    - windmill.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

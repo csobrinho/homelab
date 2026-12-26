@@ -15,18 +15,3 @@ spec:
       services:
         - name: music-assistant-app
           port: http
-  tls:
-    secretName: music-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: music-cert
-  namespace: media
-spec:
-  secretName: music-cert
-  dnsNames:
-    - music.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer
