@@ -15,18 +15,3 @@ spec:
       services:
         - name: bambuddy
           port: app
-  tls:
-    secretName: bambuddy-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: bambuddy-cert
-  namespace: tools
-spec:
-  secretName: bambuddy-cert
-  dnsNames:
-    - 3dprint.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

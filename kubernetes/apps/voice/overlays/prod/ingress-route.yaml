@@ -15,18 +15,3 @@ spec:
       services:
         - name: echomuse
           port: http
-  tls:
-    secretName: echomuse-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: echomuse-cert
-  namespace: home-assistant
-spec:
-  secretName: echomuse-cert
-  dnsNames:
-    - echomuse.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

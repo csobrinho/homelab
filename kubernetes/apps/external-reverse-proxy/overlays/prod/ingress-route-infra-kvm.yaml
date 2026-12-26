@@ -17,8 +17,6 @@ spec:
           port: 443
           scheme: https
           serversTransport: traefik-transport-insecure@kubernetescrd
-  tls:
-    secretName: infra-kvm-cert
 ---
 kind: Certificate
 apiVersion: cert-manager.io/v1
