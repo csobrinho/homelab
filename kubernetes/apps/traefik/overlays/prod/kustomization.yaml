@@ -21,6 +21,9 @@ configMapGenerator:
     namespace: traefik
     envs:
       - rules/tinyauth.properties
+      - rules/tinyauth-apps/auth.properties
+      - rules/tinyauth-apps/homeassistant.properties
+      - rules/tinyauth-apps/plex.properties
 
 helmCharts:
   - name: traefik

@@ -1,7 +1,8 @@
 # Tinyauth (Google OAuth on websecure-ext)
 
-Config lives in `rules/tinyauth.properties`. Auth exemptions (`TINYAUTH_APPS_*_PATH_ALLOW`) only
-go there: `TINYAUTH_LABELPROVIDER=none` ignores Ingress annotations. Google OAuth redirect URI:
+Global config lives in `rules/tinyauth.properties`; each auth exemption is one file in
+`rules/tinyauth-apps/`, listed in the `tinyauth-config` generator. Exemptions only come from there:
+`TINYAUTH_LABELPROVIDER=none` ignores Ingress annotations. Google OAuth redirect URI:
 `https://auth.sobrinho.pt/api/oauth/callback/google`.
 
 Create the oauth secret:
