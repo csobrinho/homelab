@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`infra-bcm.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: infra-bcm
           port: 443

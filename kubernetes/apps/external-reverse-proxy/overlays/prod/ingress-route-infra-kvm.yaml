@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`infra-kvm.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: infra-kvm
           port: 443

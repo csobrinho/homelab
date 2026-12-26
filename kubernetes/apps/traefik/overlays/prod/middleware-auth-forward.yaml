@@ -6,12 +6,11 @@ metadata:
   namespace: traefik
 spec:
   forwardAuth:
-    address: http://middleware-auth-forward.traefik.svc.cluster.local:3000/api/auth/traefik
+    address: http://middleware-auth-forward.traefik.svc.cluster.local:4180/
     maxResponseBodySize: 2097152
     authResponseHeaders:
-      - Remote-User
-      - Remote-Email
-      - Remote-Name
+      - X-Auth-Request-User
+      - X-Auth-Request-Email
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/ingressroute_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
@@ -30,4 +29,4 @@ spec:
       kind: Rule
       services:
         - name: middleware-auth-forward
-          port: 3000
+          port: 4180

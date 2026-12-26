@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`music.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: music-assistant-app
           port: http

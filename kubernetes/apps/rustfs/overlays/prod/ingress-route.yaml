@@ -31,6 +31,9 @@ spec:
   routes:
     - match: Host(`rustfs.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: rustfs
           port: console

@@ -12,12 +12,17 @@ spec:
   routes:
     - match: Host(`node-red.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: node-red
           port: main
     - match: Host(`go.sobrinho.pt`)
       kind: Rule
       middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
         - name: go-redirect
       services:
         - name: noop@internal # redirect happens before hitting a service

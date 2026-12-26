@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`grafana.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: grafana-service
           port: grafana

@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`dispatcharr.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: dispatcharr
           port: main

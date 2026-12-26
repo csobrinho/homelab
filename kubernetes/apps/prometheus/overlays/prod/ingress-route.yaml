@@ -12,11 +12,17 @@ spec:
   routes:
     - match: Host(`prometheus.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: kube-prometheus-stack-prometheus
           port: http-web
     - match: Host(`alertmanager.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: kube-prometheus-stack-alertmanager
           port: http-web

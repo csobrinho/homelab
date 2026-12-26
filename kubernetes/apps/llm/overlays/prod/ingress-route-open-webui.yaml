@@ -13,6 +13,9 @@ spec:
   routes:
     - match: Host(`llm.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: open-webui
           port: http

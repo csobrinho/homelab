@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - admission-policy-auth-forward.yaml
   - middleware-auth-basic.yaml
   - middleware-auth-forward.yaml
   - middleware-secure-headers.yaml
@@ -21,9 +22,6 @@ configMapGenerator:
     namespace: traefik
     envs:
       - rules/middleware-auth-forward.properties
-      - rules/middleware-auth-forward-apps-auth.properties
-      - rules/middleware-auth-forward-apps-homeassistant.properties
-      - rules/middleware-auth-forward-apps-plex.properties
 
 helmCharts:
   - name: traefik
@@ -49,12 +47,15 @@ helmCharts:
             reloader.stakater.com/auto: "true"
           strategy: RollingUpdate
           initContainers:
-            # Warning: An empty whitelist makes tinyauth admit any Google account.
+            # The whitelist key is comma-separated; oauth2-proxy wants one email per line.
             check-whitelist:
               image:
                 repository: busybox
                 tag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
-              command: ["grep", "-qF", "@sobrinho.pt", "/secrets/whitelist"]
+              command:
+                - sh
+                - -c
+                - tr ',' '\n' < /secrets/whitelist > /emails/emails && grep -qF @sobrinho.pt /emails/emails
               securityContext: &security-context
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -62,25 +63,30 @@ helmCharts:
           containers:
             app:
               image:
-                repository: ghcr.io/tinyauthapp/tinyauth
-                tag: v5.2.0-distroless@sha256:aff752a57511f9346109b4d427c132db71dfa480138698e1f42feaf335f7cda9
+                repository: quay.io/oauth2-proxy/oauth2-proxy
+                tag: v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
               envFrom:
                 - configMapRef:
                     name: middleware-auth-forward-config
               env:
-                TINYAUTH_OAUTH_PROVIDERS_google_CLIENTID:
+                OAUTH2_PROXY_CLIENT_ID:
                   valueFrom:
                     secretKeyRef:
                       name: middleware-auth-forward-secret
                       key: google-client-id
+                OAUTH2_PROXY_COOKIE_SECRET:
+                  valueFrom:
+                    secretKeyRef:
+                      name: middleware-auth-forward-secret
+                      key: secret
               probes:
                 liveness: &probe
                   enabled: true
                   custom: true
                   spec:
                     httpGet:
-                      path: /api/healthz
-                      port: &port 3000
+                      path: /ping
+                      port: &port 4180
                 readiness: *probe
               resources:
                 requests:
@@ -105,7 +111,7 @@ helmCharts:
             http:
               port: *port
       persistence:
-        data:
+        emails:
           type: emptyDir
         secrets:
           type: secret

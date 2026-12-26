@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`sonarr.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: sonarr
           port: main

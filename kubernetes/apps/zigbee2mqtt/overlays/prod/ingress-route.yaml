@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`zigbee.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: zigbee2mqtt
           port: http

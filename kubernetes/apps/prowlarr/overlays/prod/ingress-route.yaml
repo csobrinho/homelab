@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`prowlarr.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: prowlarr
           port: main

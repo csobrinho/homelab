@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`changedetection.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: changedetection-io
           port: main

@@ -12,6 +12,9 @@ spec:
   routes:
     - match: Host(`infra-vm.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: infra-vm
           port: 8006

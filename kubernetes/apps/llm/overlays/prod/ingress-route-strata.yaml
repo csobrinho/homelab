@@ -13,6 +13,9 @@ spec:
   routes:
     - match: Host(`strata.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: strata
           port: http

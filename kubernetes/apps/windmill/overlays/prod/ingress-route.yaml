@@ -12,18 +12,27 @@ spec:
   routes:
     - match: Host(`windmill.sobrinho.pt`) && PathPrefix(`/ws/`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       priority: 10
       services:
         - name: windmill-extra
           port: 3000
     - match: Host(`windmill.sobrinho.pt`) && PathPrefix(`/ws_debug/`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       priority: 10
       services:
         - name: windmill-extra
           port: 3000
     - match: Host(`windmill.sobrinho.pt`) && PathPrefix(`/`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       priority: 1
       services:
         - name: windmill-app

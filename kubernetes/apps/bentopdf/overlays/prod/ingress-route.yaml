@@ -13,6 +13,8 @@ spec:
     - match: Host(`pdf.sobrinho.pt`)
       kind: Rule
       middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
         - name: bentopdf-headers
       services:
         - name: bentopdf

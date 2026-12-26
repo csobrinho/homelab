@@ -12,12 +12,18 @@ spec:
   routes:
     - match: Host(`argocd.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       priority: 10
       services:
         - name: argocd-server
           port: http
     - match: Host(`argocd.sobrinho.pt`) && Header(`Content-Type`, `application/grpc`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       priority: 11
       services:
         - name: argocd-server

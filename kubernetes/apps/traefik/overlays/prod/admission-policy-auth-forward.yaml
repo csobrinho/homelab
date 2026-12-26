@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: ingressroute-auth-forward
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["traefik.io"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingressroutes"]
+  matchConditions:
+    - name: on-websecure-ext
+      expression: has(object.spec.entryPoints) && 'websecure-ext' in object.spec.entryPoints
+  variables:
+    # The only routes allowed on websecure-ext without login.
+    - name: exempt
+      expression: >-
+        ['Host(`auth.sobrinho.pt`)', 'Host(`homeassistant.sobrinho.pt`)',
+         'Host(`plex.sobrinho.pt`)']
+  validations:
+    - expression: >-
+        object.spec.routes.all(r, r.match in variables.exempt ||
+          (has(r.middlewares) && size(r.middlewares) > 0 &&
+           r.middlewares[0].name == 'middleware-auth-forward' &&
+           has(r.middlewares[0].__namespace__) && r.middlewares[0].__namespace__ == 'traefik'))
+      messageExpression: >-
+        'IngressRoute ' + object.metadata.namespace + '/' + object.metadata.name +
+        ' is on websecure-ext: every route needs traefik/middleware-auth-forward as its first' +
+        ' middleware, or an exact Host() listed in policy ingressroute-auth-forward.'
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: ingressroute-auth-forward
+spec:
+  policyName: ingressroute-auth-forward
+  validationActions: ["Deny"]

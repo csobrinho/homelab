@@ -46,8 +46,6 @@ ports:
       tls:
         enabled: true
         options: "traefik-mtls-required"
-      middlewares:
-        - traefik-middleware-auth-forward@kubernetescrd
     http3:
       enabled: true
       advertisedPort: 443
@@ -86,6 +84,9 @@ ingressRoute:
     annotations:
       external-dns.kubernetes.io/target: infra-int
     matchRule: Host(`traefik.sobrinho.pt`)
+    middlewares:
+      - name: middleware-auth-forward
+        namespace: traefik
     services:
       - name: api@internal
         kind: TraefikService

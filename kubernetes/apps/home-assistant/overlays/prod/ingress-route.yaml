@@ -17,6 +17,9 @@ spec:
           port: http
     - match: Host(`homeassistant.cs.sobrinho.pt`)
       kind: Rule
+      middlewares:
+        - name: middleware-auth-forward
+          namespace: traefik
       services:
         - name: home-assistant-codeserver
           port: codeserver
