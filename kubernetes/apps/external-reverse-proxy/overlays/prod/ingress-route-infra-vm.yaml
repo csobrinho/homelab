@@ -18,6 +18,7 @@ spec:
           scheme: https
           serversTransport: traefik-transport-insecure@kubernetescrd
 ---
+# Manually copied onto the hardware/server itself; traefik serves the wildcard.
 kind: Certificate
 apiVersion: cert-manager.io/v1
 metadata:
