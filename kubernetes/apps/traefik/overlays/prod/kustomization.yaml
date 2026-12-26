@@ -38,13 +38,13 @@ helmCharts:
 
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
-    releaseName: forward-auth
+    releaseName: middleware-auth-forward
     version: 5.4.0
     namespace: traefik
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        forward-auth:
+        middleware-auth-forward:
           annotations:
             reloader.stakater.com/auto: "true"
           strategy: RollingUpdate
@@ -100,7 +100,7 @@ helmCharts:
             type: RuntimeDefault
       service:
         app:
-          controller: forward-auth
+          controller: middleware-auth-forward
           ports:
             http:
               port: *port
