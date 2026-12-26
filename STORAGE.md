@@ -205,8 +205,8 @@ and object data isn't latency-sensitive enough to need an uncontended domain.
 
 **Why a dedicated dataset/storage, not just `local-data`:**
 
-- **64k `volblocksize`** vs `local-data`'s 16k. RustFS objects and the Miroir
-  migration backups are large and written whole; 16k quadruples metadata and
+- **64k `volblocksize`** vs `local-data`'s 16k. RustFS objects and backups are
+  large and written whole; 16k quadruples metadata and
   hurts the compression ratio.
 - **`quota=250G`** caps RustFS's share of the `data` pool, so a runaway bucket or
   a large backup set can't starve Prometheus / Valkey on the same disk. Expanding
@@ -215,7 +215,7 @@ and object data isn't latency-sensitive enough to need an uncontended domain.
 
 **Why one PVC for all buckets:** buckets are directories inside RustFS's data
 dir, not separate volumes — there's no bucket→PVC mapping without running
-separate RustFS instances. etcd snapshots + obsidian + Miroir backups are
+separate RustFS instances. etcd snapshots + obsidian + CNPG backups are
 similar-profile and low-stakes; isolate per consumer with access keys + bucket
 quotas. Split a bucket into its own instance/PVC only if it diverges in size or
 durability needs.

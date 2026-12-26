@@ -6,7 +6,7 @@
 # open-module only - the closed driver bailed on first boot with
 # "RmInitAdapter failed ... requires use of the NVIDIA open kernel modules".
 # Keep the kmod and container-toolkit on the SAME branch (both -production =
-# 595.91.07 for v1.14.0-rc.2); the pair must share a driver version. Re-check
+# 595.112.13 for v1.15.0); the pair must share a driver version. Re-check
 # names/versions on the Image Factory and bump alongside Talos upgrades.
 customization:
   extraKernelArgs:
@@ -14,7 +14,6 @@ customization:
   systemExtensions:
     officialExtensions:
       - siderolabs/qemu-guest-agent
-      - siderolabs/drbd # Miroir DRBD9 Replication
       - siderolabs/nfsrahead # NFS readahead (see nfs.conf in cluster.yaml.j2)
       - siderolabs/nvidia-open-gpu-kernel-modules-production # NVIDIA open-source kernel modules (required for RTX 5090 Blackwell)
       - siderolabs/nvidia-container-toolkit-production # NVIDIA driver userspace; toolkit itself comes from the GPU operator (NRI)

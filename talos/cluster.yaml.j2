@@ -93,24 +93,6 @@ device: /dev/watchdog0
 timeout: 5m
 ---
 apiVersion: v1alpha1
-kind: KernelModuleConfig # TODO
-name: dm_thin_pool
----
-apiVersion: v1alpha1
-kind: KernelModuleConfig # TODO
-name: drbd
-parameters:
-  - usermode_helper=disabled
----
-apiVersion: v1alpha1
-kind: KernelModuleConfig # TODO
-name: drbd_transport_tcp
----
-apiVersion: v1alpha1
-kind: KernelModuleConfig # TODO
-name: nbd
----
-apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   fs.inotify.max_user_instances: "8192"
