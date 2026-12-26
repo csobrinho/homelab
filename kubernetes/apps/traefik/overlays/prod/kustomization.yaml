@@ -20,7 +20,7 @@ configMapGenerator:
   - name: tinyauth-config
     namespace: traefik
     envs:
-      - rules/tinyauth.env
+      - rules/tinyauth.properties
 
 helmCharts:
   - name: traefik
