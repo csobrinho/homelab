@@ -32,6 +32,17 @@ advertisedSubnets:
 extraArgs:
   listen-metrics-urls: http://0.0.0.0:2381
 ---
+# etcd metrics are unauthenticated; only nodes and pods (Prometheus) may scrape.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: etcd-metrics
+portSelector:
+  ports: [2381]
+  protocol: tcp
+ingress:
+  - subnet: 10.10.2.0/24
+  - subnet: 10.42.0.0/16
+---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
