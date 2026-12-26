@@ -49,7 +49,7 @@ helmCharts:
             reloader.stakater.com/auto: "true"
           strategy: RollingUpdate
           initContainers:
-            # An empty whitelist makes tinyauth admit any Google account.
+            # Warning: An empty whitelist makes tinyauth admit any Google account.
             check-whitelist:
               image:
                 repository: busybox
