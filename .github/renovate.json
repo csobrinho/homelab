@@ -49,11 +49,6 @@
       "enabled": false
     },
     {
-      "matchDatasources": ["helm"],
-      "matchPackageNames": ["rook-ceph", "rook-ceph-cluster"],
-      "enabled": false
-    },
-    {
       "description": "Kubernetes in talos/versions.yaml and tuppr: don't let the kubelet 'latest' tag block RC->stable bumps",
       "matchFileNames": ["talos/versions.yaml", "kubernetes/apps/tuppr/**"],
       "respectLatest": false

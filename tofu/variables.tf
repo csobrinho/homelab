@@ -81,7 +81,7 @@ variable "worker_memory" {
 }
 
 variable "worker_disk_size" {
-  description = "Default system disk per worker VM, in GiB. Talos + image cache + ephemeral live here; cluster storage (rook-ceph / DRBD) gets its own disks later."
+  description = "Default system disk per worker VM, in GiB. Talos + image cache + ephemeral live here; app data is proxmox-csi zvols."
   type        = number
   default     = 200
 }

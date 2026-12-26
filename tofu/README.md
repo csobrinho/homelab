@@ -24,8 +24,7 @@ one could carry a control-plane member if etcd host-redundancy becomes a
 requirement.
 
 Splitting compute across `infra5/6/7` rather than one big VM buys node-at-a-time
-Talos upgrades, real `PodTopologySpread`, and 3 hosts for rook-ceph's CRUSH map -
-not hardware fault tolerance.
+Talos upgrades and real `PodTopologySpread` - not hardware fault tolerance.
 
 ## Layout
 
