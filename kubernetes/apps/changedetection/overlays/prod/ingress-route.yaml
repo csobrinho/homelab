@@ -15,18 +15,3 @@ spec:
       services:
         - name: changedetection-io
           port: main
-  tls:
-    secretName: changedetection-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: changedetection-cert
-  namespace: tools
-spec:
-  secretName: changedetection-cert
-  dnsNames:
-    - changedetection.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

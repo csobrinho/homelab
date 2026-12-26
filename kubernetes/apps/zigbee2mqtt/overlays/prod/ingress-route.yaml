@@ -15,18 +15,3 @@ spec:
       services:
         - name: zigbee2mqtt
           port: http
-  tls:
-    secretName: zigbee2mqtt-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: zigbee2mqtt-cert
-  namespace: home-assistant
-spec:
-  secretName: zigbee2mqtt-cert
-  dnsNames:
-    - zigbee.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

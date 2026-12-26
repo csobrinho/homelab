@@ -15,18 +15,3 @@ spec:
       services:
         - name: teamarr
           port: main
-  tls:
-    secretName: teamarr-cert
----
-kind: Certificate
-apiVersion: cert-manager.io/v1
-metadata:
-  name: teamarr-cert
-  namespace: media
-spec:
-  secretName: teamarr-cert
-  dnsNames:
-    - teamarr.sobrinho.pt
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer

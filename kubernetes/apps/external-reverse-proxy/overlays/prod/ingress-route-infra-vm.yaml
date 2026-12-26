@@ -17,8 +17,6 @@ spec:
           port: 8006
           scheme: https
           serversTransport: traefik-transport-insecure@kubernetescrd
-  tls:
-    secretName: infra-vm-cert
 ---
 kind: Certificate
 apiVersion: cert-manager.io/v1
