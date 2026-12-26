@@ -9,6 +9,27 @@ spec:
   groups:
     - name: cert-manager.rules
       rules:
+        - alert: CertManagerAbsent
+          # Without metrics the certificate alerts below go silent.
+          expr: |-
+            absent(up{job="cert-manager"} == 1)
+          for: 15m
+          annotations:
+            summary: >-
+              cert-manager metrics are missing; certificate alerts cannot fire
+          labels:
+            severity: critical
+
+        - alert: CertManagerHittingRateLimits
+          expr: |-
+            sum by (host) (rate(certmanager_http_acme_client_request_count{status="429"}[5m])) > 0
+          for: 15m
+          annotations:
+            summary: >-
+              cert-manager is being rate limited by {{ $labels.host }}
+          labels:
+            severity: critical
+
         - alert: CertManagerCertificateNotReady
           expr: |-
             max by (exported_namespace, name) (
