@@ -52,6 +52,7 @@ resources:
   - apps/games-app.yaml
   - apps/go-playground-app.yaml
   - apps/home-assistant-app.yaml
+  - apps/http-echo-app.yaml
   - apps/ipmi-server-app.yaml
   - apps/it-tools-app.yaml
   - apps/jupyter-app.yaml
