@@ -1,3 +1,17 @@
+# Name kept: the websecure-ext entrypoint references it in values.yaml.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: middleware-auth-forward
+  namespace: traefik
+spec:
+  forwardAuth:
+    address: http://forward-auth.traefik.svc.cluster.local:3000/api/auth/traefik
+    authResponseHeaders:
+      - Remote-User
+      - Remote-Email
+      - Remote-Name
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -15,17 +29,3 @@ spec:
       services:
         - name: forward-auth
           port: 3000
----
-# Name kept: the websecure-ext entrypoint references it in values.yaml.
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: middleware-auth-forward
-  namespace: traefik
-spec:
-  forwardAuth:
-    address: http://forward-auth.traefik.svc.cluster.local:3000/api/auth/traefik
-    authResponseHeaders:
-      - Remote-User
-      - Remote-Email
-      - Remote-Name
