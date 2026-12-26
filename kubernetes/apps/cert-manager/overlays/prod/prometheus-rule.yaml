@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cert-manager-rules
+  namespace: cert-manager
+spec:
+  groups:
+    - name: cert-manager.rules
+      rules:
+        - alert: CertManagerCertificateNotReady
+          expr: |-
+            max by (exported_namespace, name) (
+              certmanager_certificate_ready_status{condition!="True"}
+            ) == 1
+          for: 1h
+          annotations:
+            summary: >-
+              Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} not Ready for 1h
+          labels:
+            severity: warning
+
+        - alert: CertManagerCertificateExpiringSoon
+          # Renewal runs ~30 days before expiry, so under 14 days means it is failing.
+          expr: |-
+            min by (exported_namespace, name) (
+              certmanager_certificate_expiration_timestamp_seconds
+            ) - time() < 14 * 86400
+          for: 1h
+          annotations:
+            summary: >-
+              Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in
+              {{ $value | humanizeDuration }}
+          labels:
+            severity: critical

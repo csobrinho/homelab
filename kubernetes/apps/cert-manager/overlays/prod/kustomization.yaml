@@ -6,6 +6,7 @@ resources:
   - ../../base
   - cluster-issues.yaml
   - certificates.yaml
+  - prometheus-rule.yaml
   - secrets/cloudflare-token-secret-enc.yaml
 
 helmCharts:
