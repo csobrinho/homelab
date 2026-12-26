@@ -6,6 +6,7 @@ metadata:
 spec:
   forwardAuth:
     address: http://middleware-auth-forward.traefik.svc.cluster.local:3000/api/auth/traefik
+    maxResponseBodySize: 2097152
     authResponseHeaders:
       - Remote-User
       - Remote-Email
