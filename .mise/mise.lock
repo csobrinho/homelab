@@ -191,51 +191,51 @@ url = "https://github.com/cilium/cilium-cli/releases/download/v0.20.3/cilium-win
 url_api = "https://api.github.com/repos/cilium/cilium-cli/releases/assets/739456161"
 
 [[tools.claude]]
-version = "2.1.353"
+version = "2.1.358"
 backend = "aqua:anthropics/claude-code"
-specifiers = ["2.1.353"]
+specifiers = ["2.1.358"]
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:145ebd475ba55b7b20df326f1f1c1845f2c8b3d83e0ce89cc0513894912236c4"
+checksum = "sha256:8c9d329420ad10ea5086dabec1edccaa18233c9fdcc76b61c575c499fcc23f97"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902174760"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931989309"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:612c4aee1ded6b8d60752feb825c742ee4cadb0820884a5b03d8d6a8751c1fc4"
+checksum = "sha256:bd97fe39c8b96ef7e6e70c35ec78630a1bfce5aa72e1654785626e34566d0991"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902174270"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931988836"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:5b9c482edaf2426a923bfe0c1aa54f5742c1bbf7c910cadf230574ae3841cad4"
+checksum = "sha256:cbf003942505c24e9974011e5b06e8228db7fda790ec46d0853a9ddddd59a476"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902175780"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931990168"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:5640e5400562a4f9e73958cb600c129bbe20d0766b810d1931323ae3da7c2f29"
+checksum = "sha256:9112020fd832f8fc4de8402aafb41d12ba0b81266abcab73d0349f4c50fbe6e3"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902175286"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931989729"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:8e21992f3d3f9c3e7ee3697ded629c5cc794b6eca9065a162a54e78020e0f534"
+checksum = "sha256:8e18217dee1a4890d9fac566072994e890bf50ce102fc1b87ed73d03b9b849e3"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902170763"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931987919"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:88520ce1128a6965c264042c0b1a6baff4145da53f17a13e93895bea816c8510"
+checksum = "sha256:86c53ffcdc714d548160d9ea80f9e3ab59bb5cb7b8d2d16102b7922098b8b02e"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902173769"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931988254"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:7337d968510b9e5abfd4fed3c7b13760c309fe4d6a1a66e2502a5cb575904f90"
+checksum = "sha256:34de6a383837fa579f7a1042c21f5bfab9ec5659d4c918c8f0a3800fa27c4ea7"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902176598"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931991558"
 
 [[tools."github:mitsuhiko/minijinja"]]
 version = "3.1.0"
