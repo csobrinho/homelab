@@ -50,11 +50,11 @@ helmCharts:
           strategy: RollingUpdate
           initContainers:
             # An empty allowlist makes tinyauth admit any Google account.
-            check-whitelist:
+            check-allowlist:
               image:
                 repository: busybox
                 tag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
-              command: ["grep", "-qF", "@sobrinho.pt", "/secrets/whitelist"]
+              command: ["grep", "-qF", "@sobrinho.pt", "/secrets/allowlist"]
               securityContext: &security-context
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -114,7 +114,7 @@ helmCharts:
             - key: google-client-secret
               path: google-client-secret
             - key: whitelist
-              path: whitelist
+              path: allowlist
           globalMounts:
             - readOnly: true
 
