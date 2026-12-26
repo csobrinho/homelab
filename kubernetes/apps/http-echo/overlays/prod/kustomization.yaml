@@ -9,4 +9,5 @@ resources:
   - service.yaml
 
 components:
+  - ../../../../components/managed-sablier
   - ../../../../components/disable-revision-history
