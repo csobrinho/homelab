@@ -17,13 +17,13 @@ resources:
   - secrets/tls-ca-secret-enc.yaml
 
 configMapGenerator:
-  - name: forward-auth-config
+  - name: middleware-auth-forward-config
     namespace: traefik
     envs:
-      - rules/forward-auth.properties
-      - rules/forward-auth-apps-auth.properties
-      - rules/forward-auth-apps-homeassistant.properties
-      - rules/forward-auth-apps-plex.properties
+      - rules/middleware-auth-forward.properties
+      - rules/middleware-auth-forward-apps-auth.properties
+      - rules/middleware-auth-forward-apps-homeassistant.properties
+      - rules/middleware-auth-forward-apps-plex.properties
 
 helmCharts:
   - name: traefik
@@ -66,7 +66,7 @@ helmCharts:
                 tag: v5.2.0-distroless@sha256:aff752a57511f9346109b4d427c132db71dfa480138698e1f42feaf335f7cda9
               envFrom:
                 - configMapRef:
-                    name: forward-auth-config
+                    name: middleware-auth-forward-config
               env:
                 TINYAUTH_OAUTH_PROVIDERS_google_CLIENTID:
                   valueFrom:
