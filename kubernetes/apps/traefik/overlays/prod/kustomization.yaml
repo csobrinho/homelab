@@ -5,7 +5,7 @@ kind: Kustomization
 resources:
   - ../../base
   - middleware-auth-basic.yaml
-  - middleware-forward-auth.yaml
+  - middleware-auth-forward.yaml
   - middleware-secure-headers.yaml
   - service-external.yaml
   - tls-option-none.yaml
