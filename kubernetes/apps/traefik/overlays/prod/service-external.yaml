@@ -1,3 +1,5 @@
+# UDM: custom DNAT (Routing → NAT), not a port forward; forwards to BGP VIPs add a source-blind
+# MASQUERADE that hides client IPs.
 apiVersion: v1
 kind: Service
 metadata:
