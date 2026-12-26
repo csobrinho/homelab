@@ -19,7 +19,7 @@ spec:
           serversTransport: traefik-transport-insecure@kubernetescrd
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/certificate_v1.json
-# Manually installed on the device for direct LAN access (DNS points at it); external goes via traefik.
+# Installed manually on the device for direct LAN access; external access goes via traefik.
 kind: Certificate
 apiVersion: cert-manager.io/v1
 metadata:
