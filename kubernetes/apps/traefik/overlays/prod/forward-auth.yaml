@@ -1,7 +1,7 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: tinyauth
+  name: forward-auth
   namespace: traefik
   annotations:
     external-dns.kubernetes.io/target: infra-int
@@ -13,7 +13,7 @@ spec:
     - match: Host(`auth.sobrinho.pt`)
       kind: Rule
       services:
-        - name: tinyauth
+        - name: forward-auth
           port: 3000
 ---
 # Name kept: the websecure-ext entrypoint references it in values.yaml.
@@ -24,7 +24,7 @@ metadata:
   namespace: traefik
 spec:
   forwardAuth:
-    address: http://tinyauth.traefik.svc.cluster.local:3000/api/auth/traefik
+    address: http://forward-auth.traefik.svc.cluster.local:3000/api/auth/traefik
     authResponseHeaders:
       - Remote-User
       - Remote-Email

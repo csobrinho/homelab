@@ -7,7 +7,7 @@ resources:
   - middleware-auth-basic.yaml
   - middleware-secure-headers.yaml
   - service-external.yaml
-  - tinyauth.yaml
+  - forward-auth.yaml
   - tls-option-none.yaml
   - tls-option-requested.yaml
   - tls-option-required.yaml
@@ -17,13 +17,13 @@ resources:
   - secrets/tls-ca-secret-enc.yaml
 
 configMapGenerator:
-  - name: tinyauth-config
+  - name: forward-auth-config
     namespace: traefik
     envs:
-      - rules/tinyauth.properties
-      - rules/tinyauth-apps-auth.properties
-      - rules/tinyauth-apps-homeassistant.properties
-      - rules/tinyauth-apps-plex.properties
+      - rules/forward-auth.properties
+      - rules/forward-auth-apps-auth.properties
+      - rules/forward-auth-apps-homeassistant.properties
+      - rules/forward-auth-apps-plex.properties
 
 helmCharts:
   - name: traefik
@@ -38,13 +38,13 @@ helmCharts:
 
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
-    releaseName: tinyauth
+    releaseName: forward-auth
     version: 5.4.0
     namespace: traefik
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        tinyauth:
+        forward-auth:
           annotations:
             reloader.stakater.com/auto: "true"
           strategy: RollingUpdate
@@ -66,7 +66,7 @@ helmCharts:
                 tag: v5.2.0-distroless@sha256:aff752a57511f9346109b4d427c132db71dfa480138698e1f42feaf335f7cda9
               envFrom:
                 - configMapRef:
-                    name: tinyauth-config
+                    name: forward-auth-config
               env:
                 TINYAUTH_OAUTH_PROVIDERS_google_CLIENTID:
                   valueFrom:
@@ -100,7 +100,7 @@ helmCharts:
             type: RuntimeDefault
       service:
         app:
-          controller: tinyauth
+          controller: forward-auth
           ports:
             http:
               port: *port
