@@ -49,6 +49,7 @@ helmCharts:
                   ESPHOME_SDK_NRF_PREFIX: /cache/sdks/nrf
                   ESPHOME_TRUSTED_DOMAINS: esphome.sobrinho.pt
                   XDG_CACHE_HOME: /cache/.cache
+                  UV_CACHE_DIR: /cache/uv
                   ESPHOME_DASHBOARD_USE_PING: true
                   ESPHOME_DASHBOARD_RELATIVE_URL: /
       persistence:
