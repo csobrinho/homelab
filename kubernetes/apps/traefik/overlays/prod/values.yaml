@@ -93,7 +93,12 @@ ingressRoute:
       - websecure
       - websecure-ext
 
+ingressClass:
+  enabled: false
+
 providers:
+  kubernetesIngress:
+    enabled: false
   kubernetesCRD:
     allowExternalNameServices: true
     allowCrossNamespace: true

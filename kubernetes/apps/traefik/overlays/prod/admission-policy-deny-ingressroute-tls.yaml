@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: admission-policy-deny-ingressroute-tls
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["traefik.io"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingressroutes"]
+  variables:
+    - name: key
+      expression: request.namespace + '/' + request.name
+    # Route-level tls replaces the entrypoint's TLS defaults (incl. mTLS); only these may set it.
+    - name: allowed
+      expression: "{'media/plex-ingress': 'mtls-none'}"
+  validations:
+    - expression: "!has(object.spec.tls) || variables.key in variables.allowed"
+      messageExpression: >-
+        'IngressRoute ' + variables.key + ' sets tls, which overrides the entrypoint TLS options' +
+        ' (mTLS). Remove it, or allow it in policy admission-policy-deny-ingressroute-tls.'
+    - expression: >-
+        !has(object.spec.tls) || !(variables.key in variables.allowed) ||
+        (has(object.spec.tls.options) &&
+         object.spec.tls.options.name == variables.allowed[variables.key] &&
+         has(object.spec.tls.options.__namespace__) &&
+         object.spec.tls.options.__namespace__ == 'traefik' &&
+         !has(object.spec.tls.secretName) && !has(object.spec.tls.certResolver) &&
+         !has(object.spec.tls.domains) && !has(object.spec.tls.store))
+      messageExpression: >-
+        'IngressRoute ' + variables.key + ' may only set tls.options to traefik/' +
+        variables.allowed[variables.key] + ', nothing else.'
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: admission-policy-deny-ingressroute-tls
+spec:
+  policyName: admission-policy-deny-ingressroute-tls
+  validationActions: ["Deny"]

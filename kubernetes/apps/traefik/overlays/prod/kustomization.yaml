@@ -4,6 +4,8 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - admission-policy-deny-ingress.yaml
+  - admission-policy-deny-ingressroute-tls.yaml
   - middleware-auth-basic.yaml
   - middleware-auth-forward.yaml
   - middleware-secure-headers.yaml

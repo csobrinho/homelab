@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: admission-policy-deny-ingress
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingresses"]
+  validations:
+    # Ingress bypasses the IngressRoute policies (mTLS, tls, middlewares).
+    - expression: "false"
+      messageExpression: >-
+        'Ingress ' + request.namespace + '/' + request.name +
+        ' is not allowed: use a traefik.io IngressRoute instead.'
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: admission-policy-deny-ingress
+spec:
+  policyName: admission-policy-deny-ingress
+  validationActions: ["Deny"]
