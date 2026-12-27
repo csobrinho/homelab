@@ -26,8 +26,8 @@ spec:
         !has(object.spec.tls) || !(variables.key in variables.allowed) ||
         (has(object.spec.tls.options) &&
          object.spec.tls.options.name == variables.allowed[variables.key] &&
-         has(object.spec.tls.options.__namespace__) &&
-         object.spec.tls.options.__namespace__ == 'traefik' &&
+         has(object.spec.tls.options.namespace) &&
+         object.spec.tls.options.namespace == 'traefik' &&
          !has(object.spec.tls.secretName) && !has(object.spec.tls.certResolver) &&
          !has(object.spec.tls.domains) && !has(object.spec.tls.store))
       messageExpression: >-
