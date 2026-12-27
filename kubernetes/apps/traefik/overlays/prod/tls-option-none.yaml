@@ -6,7 +6,7 @@ metadata:
   namespace: traefik
 spec:
   # Mozilla "intermediate": TLS 1.2+ with forward-secret AEAD suites only (cert is RSA).
-  # Only Plex uses this; TLS 1.2 is kept for a 2017 Samsung Tizen TV.
+  # Plex and the websecure default; TLS 1.2 is kept for a 2017 Samsung Tizen TV.
   minVersion: VersionTLS12
   cipherSuites:
     - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
