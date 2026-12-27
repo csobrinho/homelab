@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: admission-policy-deny-ingressroute-tcp-udp
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["traefik.io"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingressroutetcps", "ingressrouteudps"]
+  validations:
+    # A HostSNI TCP route wins over the HTTPS routers, so it would skip mTLS and forward auth.
+    # No entryPoints means all of them, websecure-ext included.
+    - expression: >-
+        has(object.spec.entryPoints) && size(object.spec.entryPoints) > 0 &&
+        !('websecure-ext' in object.spec.entryPoints)
+      messageExpression: >-
+        request.kind.kind + ' ' + request.namespace + '/' + request.name +
+        ' must list its entryPoints, and websecure-ext is not allowed.'
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: admission-policy-deny-ingressroute-tcp-udp
+spec:
+  policyName: admission-policy-deny-ingressroute-tcp-udp
+  validationActions: ["Deny"]
