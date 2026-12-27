@@ -1,9 +1,12 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/tlsoption_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
   name: mtls-required
   namespace: traefik
 spec:
+  # Mozilla "modern"; Go's default curves already prefer hybrid post-quantum X25519MLKEM768.
+  minVersion: VersionTLS13
   clientAuth:
     secretNames:
       - tls-ca
