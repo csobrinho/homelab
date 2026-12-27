@@ -5,13 +5,8 @@ metadata:
   name: mtls-required
   namespace: traefik
 spec:
-  # Mozilla "modern": TLS 1.3 only (its cipher suites aren't configurable in Go).
+  # Mozilla "modern"; Go's default curves already prefer hybrid post-quantum X25519MLKEM768.
   minVersion: VersionTLS13
-  curvePreferences:
-    - X25519MLKEM768 # Hybrid post-quantum first; classical curves for older clients.
-    - X25519
-    - CurveP256
-    - CurveP384
   clientAuth:
     secretNames:
       - tls-ca
