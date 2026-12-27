@@ -1,8 +1,21 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/tlsoption_v1alpha1.json
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
   name: mtls-none
   namespace: traefik
 spec:
+  # Mozilla "intermediate": TLS 1.2+ with forward-secret AEAD suites only (cert is RSA).
+  # Only Plex uses this; TLS 1.2 is kept for a 2017 Samsung Tizen TV.
+  minVersion: VersionTLS12
+  cipherSuites:
+    - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+    - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+  curvePreferences:
+    - X25519MLKEM768 # Hybrid post-quantum first; classical curves for older clients.
+    - X25519
+    - CurveP256
+    - CurveP384
   clientAuth:
     clientAuthType: NoClientCert

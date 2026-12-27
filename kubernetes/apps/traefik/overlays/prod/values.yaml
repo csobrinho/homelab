@@ -34,7 +34,7 @@ ports:
     http:
       tls:
         enabled: true
-        options: "traefik-mtls-none" # Explicit: the `default` TLS option requires a client cert.
+        options: "traefik-mtls-none-tls13" # Explicit: `default` requires a client cert.
     http3:
       enabled: true
       advertisedPort: 443
