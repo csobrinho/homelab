@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/tlsoption_v1alpha1.json
+# Traefik uses `default` for unknown/missing SNI on every entrypoint and as the fallback for broken
+# router TLS options, so require a client cert there (fail closed).
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: default
+  namespace: traefik
+spec:
+  clientAuth:
+    secretNames:
+      - tls-ca
+    clientAuthType: RequireAndVerifyClientCert

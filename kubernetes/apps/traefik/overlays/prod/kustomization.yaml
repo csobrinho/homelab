@@ -11,6 +11,7 @@ resources:
   - middleware-auth-forward.yaml
   - middleware-secure-headers.yaml
   - service-external.yaml
+  - tls-option-default.yaml
   - tls-option-none.yaml
   - tls-option-requested.yaml
   - tls-option-required.yaml
