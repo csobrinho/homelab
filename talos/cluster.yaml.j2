@@ -145,6 +145,13 @@ content: |
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
 ---
+# Spegel mirror; Talos wipes anything in /etc/cri/conf.d/hosts it didn't write.
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "*"
+endpoints:
+  - url: http://127.0.0.1:30020
+---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 nodeIP:

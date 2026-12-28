@@ -57,6 +57,7 @@ bpf:
 loadBalancer:
   algorithm: maglev                   # Better load distribution than random
   mode: dsr                           # DSR is performed for TCP and SNAT for UDP connections.
+  serviceTopology: true               # Honors trafficDistribution: PreferSameNode (spegel-registry).
 ###  acceleration: best-effort        # XDP acceleration if NIC supports it. -- Keeps resetting the NIC!!
                                       # Intel x710 should support it with i40e >= 4.13 driver.
 
