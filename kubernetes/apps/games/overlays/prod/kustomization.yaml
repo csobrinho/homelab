@@ -214,6 +214,72 @@ helmCharts:
               securityContext:
                 privileged: true # uinput/uhid + hotplugged devices under host /dev.
               terminationMessagePath: /tmp/termination-log # /dev is the host's.
+            # A paused session (Moonlight gone) keeps its app rendering on the GPU: stop every
+            # session and lobby once no client has pinged for IDLE_SECONDS.
+            idle-stop:
+              image:
+                repository: python
+                tag: 3.15-slim
+                pullPolicy: IfNotPresent
+              command: ["python3", "-uc"]
+              args:
+                - |
+                  import http.client, json, os, socket, threading, time
+
+                  IDLE = int(os.environ["IDLE_SECONDS"])
+                  last_ping = time.monotonic()  # Start counts as activity.
+
+                  class Wolf(http.client.HTTPConnection):
+                      def __init__(self):
+                          super().__init__("localhost")
+
+                      def connect(self):
+                          self.sock = socket.socket(socket.AF_UNIX)
+                          self.sock.connect("/var/run/wolf/wolf.sock")
+
+                  def api(method, path, body=None):
+                      c = Wolf()
+                      c.request(method, f"/api/v1/{path}", body and json.dumps(body))
+                      return json.load(c.getresponse())
+
+                  def reaper():
+                      global last_ping
+                      while True:
+                          time.sleep(60)
+                          if time.monotonic() - last_ping < IDLE:
+                              continue
+                          try:
+                              # ES-DE runs in a lobby, not under the Moonlight session.
+                              for l in api("GET", "lobbies")["lobbies"]:
+                                  r = api("POST", "lobbies/stop", {"lobby_id": l["id"]})
+                                  print(f"idle-stop: lobby {l['name']}: {r}")
+                              for s in api("GET", "sessions")["sessions"]:
+                                  r = api("POST", "sessions/stop", {"session_id": s["client_id"]})
+                                  print(f"idle-stop: session {s['client_id']}: {r}")
+                          except OSError as e:
+                              print(f"idle-stop: {e}")
+                          last_ping = time.monotonic()  # Retry in IDLE, not every minute.
+
+                  threading.Thread(target=reaper, daemon=True).start()
+                  while True:
+                      try:
+                          c = Wolf()
+                          c.request("GET", "/api/v1/events")
+                          for line in c.getresponse():
+                              # RTP{Video,Audio}PingEvent: ~1/s per connected client.
+                              if line.startswith(b"event: wolf::core::events::RTP"):
+                                  last_ping = time.monotonic()
+                      except OSError:
+                          pass
+                      time.sleep(5)  # Wolf restarting.
+              env:
+                IDLE_SECONDS: "900"
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
       defaultPodOptions:
         automountServiceAccountToken: false
         enableServiceLinks: false
