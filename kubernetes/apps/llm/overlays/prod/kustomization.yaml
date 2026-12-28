@@ -23,6 +23,7 @@ helmCharts:
     valuesInline:
       controllers:
         app:
+          replicas: 0 # Off: suspended.
           strategy: Recreate # One GPU; the new pod can't get a claim until the old one is gone.
           pod:
             securityContext:
