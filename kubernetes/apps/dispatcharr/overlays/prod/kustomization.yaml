@@ -35,6 +35,10 @@ helmCharts:
           securityContext:
             runAsUser: 0
             runAsGroup: 0
+            # Root without DAC caps can't read other uids' 0600/0700 files.
+            capabilities:
+              drop: [ALL]
+              add: [DAC_READ_SEARCH]
           podSecurityContext:
             fsGroup: 0
       populate:
@@ -42,6 +46,10 @@ helmCharts:
           securityContext:
             runAsUser: 0
             runAsGroup: 0
+            # Restores into other uids' dirs and keeps original ownership/modes.
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER]
           podSecurityContext:
             fsGroup: 0
 
