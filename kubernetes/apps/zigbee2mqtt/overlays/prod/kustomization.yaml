@@ -13,7 +13,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: zigbee2mqtt
-    version: 5.4.0
+    version: 5.5.1
     namespace: home-assistant
     valuesFile: values-empty.yaml
     valuesInline:
