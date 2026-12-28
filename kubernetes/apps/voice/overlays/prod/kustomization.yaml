@@ -1,6 +1,6 @@
-# HA Assist voice: Wyoming STT/TTS and the EchoMuse satellite controller.
 # From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# HA Assist voice: Wyoming STT/TTS and the EchoMuse satellite controller.
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -18,7 +18,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        whisper:
+        app:
           strategy: Recreate
           pod:
             securityContext:
@@ -86,7 +86,6 @@ helmCharts:
                 capabilities: { drop: ["ALL"] }
       service:
         app:
-          controller: whisper
           ports:
             wyoming:
               port: *port-whisper
@@ -115,7 +114,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        piper:
+        app:
           strategy: Recreate
           pod:
             securityContext:
@@ -163,7 +162,6 @@ helmCharts:
                 capabilities: { drop: ["ALL"] }
       service:
         app:
-          controller: piper
           ports:
             wyoming:
               port: *port-piper
@@ -194,7 +192,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        echomuse:
+        app:
           strategy: Recreate
           pod:
             # mDNS advertising + one ESPHome port per device; no port mapping.
@@ -245,7 +243,6 @@ helmCharts:
                 allowPrivilegeEscalation: false
       service:
         app:
-          controller: echomuse
           ports:
             http:
               port: 8768

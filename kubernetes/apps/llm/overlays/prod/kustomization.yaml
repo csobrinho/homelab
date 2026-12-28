@@ -1,5 +1,5 @@
 # From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -22,7 +22,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        vllm:
+        app:
           strategy: Recreate # One GPU; the new pod can't get a claim until the old one is gone.
           pod:
             securityContext:
@@ -127,7 +127,6 @@ helmCharts:
                 capabilities: { drop: ["ALL"] }
       service:
         app:
-          controller: vllm
           ports:
             http:
               port: *port
@@ -165,7 +164,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        strata:
+        app:
           strategy: Recreate
           pod:
             resourceClaims:
@@ -255,7 +254,6 @@ helmCharts:
                 allowPrivilegeEscalation: false
       service:
         app:
-          controller: strata
           ports:
             http:
               port: *port-strata
@@ -279,7 +277,7 @@ helmCharts:
           medium: Memory
           sizeLimit: 2Gi
           advancedMounts:
-            strata:
+            app:
               app:
                 - path: /dev/shm
 
@@ -294,7 +292,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        basalt:
+        app:
           replicas: 0 # Off: Strata has GPU 0.
           strategy: Recreate
           pod:
@@ -390,6 +388,43 @@ helmCharts:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: false
                 capabilities: { drop: ["ALL"] }
+      service:
+        app:
+          ports:
+            http:
+              port: *port-basalt
+      persistence:
+        data:
+          type: persistentVolumeClaim
+          forceRename: basalt-data
+          # Re-downloadable: no kopiur backup. UD-IQ3_XXS pack 87.6GB + room for a second pack.
+          storageClass: local-data
+          accessMode: ReadWriteOnce
+          size: 250Gi
+          retain: true
+          globalMounts:
+            - path: /data
+        config:
+          type: configMap
+          identifier: config
+          advancedMounts:
+            app:
+              app:
+                - path: /data/basalt_config.json
+                  subPath: basalt_config.json
+                  readOnly: true
+        api-key:
+          type: secret
+          name: strata-secret # Same key as Strata.
+          advancedMounts:
+            app:
+              app:
+                - path: /run/secrets/basalt
+                  readOnly: true
+        tmp:
+          type: emptyDir
+          globalMounts:
+            - path: /tmp
       configMaps:
         config:
           data:
@@ -409,44 +444,6 @@ helmCharts:
                 },
                 "server": { "port": 8080 }
               }
-      service:
-        app:
-          controller: basalt
-          ports:
-            http:
-              port: *port-basalt
-      persistence:
-        data:
-          type: persistentVolumeClaim
-          forceRename: basalt-data
-          # Re-downloadable: no kopiur backup. UD-IQ3_XXS pack 87.6GB + room for a second pack.
-          storageClass: local-data
-          accessMode: ReadWriteOnce
-          size: 250Gi
-          retain: true
-          globalMounts:
-            - path: /data
-        config:
-          type: configMap
-          identifier: config
-          advancedMounts:
-            basalt:
-              app:
-                - path: /data/basalt_config.json
-                  subPath: basalt_config.json
-                  readOnly: true
-        api-key:
-          type: secret
-          name: strata-secret # Same key as Strata.
-          advancedMounts:
-            basalt:
-              app:
-                - path: /run/secrets/basalt
-                  readOnly: true
-        tmp:
-          type: emptyDir
-          globalMounts:
-            - path: /tmp
 
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
@@ -456,7 +453,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        open-webui:
+        app:
           strategy: Recreate
           containers:
             app:
@@ -522,7 +519,6 @@ helmCharts:
                 allowPrivilegeEscalation: false
       service:
         app:
-          controller: open-webui
           ports:
             http:
               port: *port-webui

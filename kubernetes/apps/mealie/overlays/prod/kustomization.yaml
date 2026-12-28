@@ -16,7 +16,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        mealie:
+        app:
           containers:
             app:
               image:
@@ -64,7 +64,6 @@ helmCharts:
     namespace: mealie
     version: 0.1.0
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/csobrinho/helm-charts/refs/heads/main/charts/kopiur-pvc/values.schema.json
       uid: 911
       gid: 911
       persistence:

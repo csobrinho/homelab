@@ -15,34 +15,8 @@ helmCharts:
     namespace: tools
     valuesFile: values-empty.yaml
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/values.schema.json
-      defaultPodOptions:
-        securityContext:
-          fsGroup: &uid 568
-          fsGroupChangePolicy: OnRootMismatch
-          supplementalGroups:
-            - *uid
-      service:
-        bambuddy:
-          controller: bambuddy
-          ports:
-            app:
-              port: &port-main 8000
-              # 3000          Virtual printer bind/detect
-              # 3002          Virtual printer bind/detect
-              # 8883          Virtual printer MQTT
-              # 990           Virtual printer FTP control
-              # 6000          Virtual printer file transfer tunnel
-              # 322           Virtual printer RTSP camera (X1/H2/P2; proxy mode + non-proxy modes with a target printer)
-              # 2024-2026     Virtual printer proprietary ports (A1/P1S)
-              # 50000-50100   Virtual printer FTP passive data
-        bambustudio:
-          controller: bambustudio
-          ports:
-            app:
-              port: &port-bs 3001
       controllers:
-        bambuddy:
+        app:
           strategy: Recreate
           defaultContainerOptions:
             securityContext:
@@ -54,7 +28,7 @@ helmCharts:
                   - ALL
               privileged: false
               readOnlyRootFilesystem: false
-              runAsGroup: *uid
+              runAsGroup: &uid 568
               runAsNonRoot: true
               runAsUser: *uid
               seccompProfile:
@@ -69,7 +43,7 @@ helmCharts:
                 TZ: America/Los_Angeles
                 PUID: *uid
                 PGID: *uid
-                PORT: *port-main
+                PORT: &port-main 8000
                 DEBUG: true
                 LOG_LEVEL: debug
                 HA_URL: https://homeassistant.sobrinho.pt
@@ -116,7 +90,7 @@ helmCharts:
                 NODE_ENV: development
                 PUID: *uid
                 PGID: *uid
-                PORT: *port-bs
+                PORT: &port-bs 3001
               probes:
                 liveness: &probe-bs
                   enabled: true
@@ -133,18 +107,43 @@ helmCharts:
                   memory: 256Mi
                 limits:
                   memory: 1Gi
+      defaultPodOptions:
+        securityContext:
+          fsGroup: *uid
+          fsGroupChangePolicy: OnRootMismatch
+          supplementalGroups:
+            - *uid
+      service:
+        app:
+          controller: app
+          ports:
+            http:
+              port: *port-main
+              # 3000          Virtual printer bind/detect
+              # 3002          Virtual printer bind/detect
+              # 8883          Virtual printer MQTT
+              # 990           Virtual printer FTP control
+              # 6000          Virtual printer file transfer tunnel
+              # 322           Virtual printer RTSP camera (X1/H2/P2; proxy mode + non-proxy modes with a target printer)
+              # 2024-2026     Virtual printer proprietary ports (A1/P1S)
+              # 50000-50100   Virtual printer FTP passive data
+        bambustudio:
+          controller: bambustudio
+          ports:
+            http:
+              port: *port-bs
       persistence:
         bambuddy-data:
           existingClaim: bambuddy-data
           advancedMounts:
-            bambuddy:
+            app:
               app:
                 - path: /app/data
         bambuddy-logs:
           type: emptyDir
           sizeLimit: 512Mi
           advancedMounts:
-            bambuddy:
+            app:
               app:
                 - path: /app/logs
         bambustudio-data:
@@ -160,7 +159,6 @@ helmCharts:
     namespace: tools
     version: 0.1.0
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/csobrinho/helm-charts/refs/heads/main/charts/kopiur-pvc/values.schema.json
       uid: 568
       gid: 568
       persistence:
