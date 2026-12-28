@@ -128,6 +128,15 @@
         "image = '(?<depName>[^:']+):(?<currentValue>[^@']+)@(?<currentDigest>sha256:[a-f0-9]+)'"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Image volumes (volumes[].image.reference); the kubernetes manager only reads image:",
+      "managerFilePatterns": ["/\\.ya?ml$/"],
+      "matchStrings": [
+        "image:\\s+reference:\\s+\"?(?<depName>[^:\"\\s]+):(?<currentValue>[^@\"\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\"?"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "automerge": true,
