@@ -179,7 +179,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/niko1221/strata
-                tag: 0.2.34-cuda13@sha256:9ebea54be9e4c976d5d69817c97af6db4f141f7e0fc38709e546f31a5a9a724b
+                tag: 0.2.44-cuda13@sha256:c6a2b2c6eb7f17d853a7995134919591e33f4783f224986b9dd2ad866462cc47
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
