@@ -43,7 +43,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: middleware-auth-forward
-    version: 5.4.0
+    version: 5.5.1
     namespace: traefik
     valuesFile: values-empty.yaml
     valuesInline:
