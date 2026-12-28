@@ -14,7 +14,6 @@ resources:
   - service-external.yaml
   - tls-option-default.yaml
   - tls-option-none.yaml
-  - tls-option-requested.yaml
   - tls-option-required.yaml
   - transport-insecure.yaml
   - secrets/middleware-auth-basic-secret-enc.yaml
