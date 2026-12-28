@@ -34,7 +34,7 @@ spec:
             ]
       containers:
         - name: dispatcharr
-          image: ghcr.io/dispatcharr/dispatcharr:0.34.1@sha256:3716ebb0aba133fe8b3d311505dc49966b7fddff742d9ab710ccd19d04658195
+          image: ghcr.io/dispatcharr/dispatcharr:0.35.1@sha256:0885574e929b77e7b7d2f5ab9715b0b731dc84757411a9543aeb6acef35673f5
           imagePullPolicy: IfNotPresent
           resources:
             requests:
@@ -109,7 +109,7 @@ spec:
             periodSeconds: 30
             failureThreshold: 3
         - name: celery
-          image: ghcr.io/dispatcharr/dispatcharr:0.34.1@sha256:3716ebb0aba133fe8b3d311505dc49966b7fddff742d9ab710ccd19d04658195
+          image: ghcr.io/dispatcharr/dispatcharr:0.35.1@sha256:0885574e929b77e7b7d2f5ab9715b0b731dc84757411a9543aeb6acef35673f5
           command: ["/app/docker/entrypoint.celery.sh"]
           securityContext:
             runAsUser: 1000
