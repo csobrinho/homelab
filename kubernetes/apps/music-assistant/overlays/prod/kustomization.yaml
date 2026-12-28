@@ -1,5 +1,5 @@
 # From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -16,7 +16,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        music-assistant:
+        app:
           strategy: Recreate
           pod:
             # Player discovery (mDNS, AirPlay, Chromecast, Sonos, Squeezebox) and streams.
@@ -121,7 +121,7 @@ helmCharts:
                 capabilities: { drop: ["ALL"] }
       service:
         app:
-          controller: music-assistant
+          controller: app
           ports:
             http:
               port: *port
@@ -134,7 +134,7 @@ helmCharts:
         data:
           existingClaim: music-assistant-data
           advancedMounts:
-            music-assistant:
+            app:
               app:
                 - path: /data
         library:
@@ -142,14 +142,14 @@ helmCharts:
           server: infra-vm
           path: /mnt/library/media/music
           advancedMounts:
-            music-assistant:
+            app:
               app:
                 - path: /music
                   readOnly: true
         cache:
           type: emptyDir
           advancedMounts:
-            music-assistant:
+            app:
               app:
                 - path: /tmp/cache
 

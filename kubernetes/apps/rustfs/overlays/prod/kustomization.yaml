@@ -1,7 +1,7 @@
+# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
 # RustFS — S3-compatible object storage (single-node).
 # Docs: https://docs.rustfs.com  Image: https://hub.docker.com/r/rustfs/rustfs
-# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -18,9 +18,8 @@ helmCharts:
     namespace: rustfs
     valuesFile: values-empty.yaml
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/values.schema.json
       controllers:
-        rustfs:
+        app:
           containers:
             app:
               image:

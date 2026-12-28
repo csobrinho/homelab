@@ -16,21 +16,8 @@ helmCharts:
     namespace: media
     valuesFile: values-empty.yaml
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/values.schema.json
-      defaultPodOptions:
-        securityContext:
-          fsGroup: &uid 568
-          fsGroupChangePolicy: OnRootMismatch
-          supplementalGroups:
-            - *uid
-      service:
-        app:
-          controller: cleanuparr
-          ports:
-            app:
-              port: &port 11011
       controllers:
-        cleanuparr:
+        app:
           strategy: Recreate
           defaultContainerOptions:
             # Non-root start makes the entrypoint skip its gosu/chown path (rootless mode).
@@ -41,7 +28,7 @@ helmCharts:
                   - ALL
               privileged: false
               readOnlyRootFilesystem: false
-              runAsGroup: *uid
+              runAsGroup: &uid 568
               runAsNonRoot: true
               runAsUser: *uid
               seccompProfile:
@@ -54,7 +41,7 @@ helmCharts:
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
-                PORT: *port
+                PORT: &port 11011
                 PUID: *uid
                 PGID: *uid
               probes:
@@ -73,6 +60,17 @@ helmCharts:
                   memory: 256Mi
                 limits:
                   memory: 1Gi
+      defaultPodOptions:
+        securityContext:
+          fsGroup: *uid
+          fsGroupChangePolicy: OnRootMismatch
+          supplementalGroups:
+            - *uid
+      service:
+        app:
+          ports:
+            http:
+              port: *port
       persistence:
         config:
           existingClaim: cleanuparr-config
@@ -92,7 +90,6 @@ helmCharts:
     namespace: media
     version: 0.1.0
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/csobrinho/helm-charts/refs/heads/main/charts/kopiur-pvc/values.schema.json
       uid: 568
       gid: 568
       persistence:

@@ -1,5 +1,6 @@
 # UDM: custom DNAT (Routing → NAT), not a port forward; forwards to BGP VIPs add a source-blind
 # MASQUERADE that hides client IPs.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/master/service-v1.json
 apiVersion: v1
 kind: Service
 metadata:

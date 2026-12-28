@@ -1,6 +1,7 @@
+# From https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/explorer/
 # From https://github.com/trueforge-org/truecharts/blob/master/charts/library/common/values.yaml
 # From https://github.com/trueforge-org/truecharts/blob/master/charts/stable/blocky/values.yaml
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization
+# yaml-language-server: $schema=../../../../fixes/kustomization.schema.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -13,8 +14,8 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: blocky
-    namespace: blocky
     version: 5.4.0
+    namespace: blocky
     includeCRDs: true
     valuesFile: values.yaml
 

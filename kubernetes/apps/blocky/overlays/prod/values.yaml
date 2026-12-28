@@ -1,33 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/app-template-5.1.0/charts/other/app-template/values.schema.json
-defaultPodOptions:
-  automountServiceAccountToken: false
-  enableServiceLinks: false
-  topologySpreadConstraints:
-    # ScheduleAnyway, NOT requiredDuringScheduling anti-affinity — if the non EPYC tier is gone,
-    # we still want the replacement pod on EPYC, not Pending forever.
-    - maxSkew: 1
-      topologyKey: topology.kubernetes.io/zone # Right now proxmox is "infra-vm".
-      whenUnsatisfiable: ScheduleAnyway
-      labelSelector:
-        matchLabels:
-          app.kubernetes.io/name: blocky
-    - maxSkew: 1
-      topologyKey: kubernetes.io/hostname
-      whenUnsatisfiable: ScheduleAnyway
-      labelSelector:
-        matchLabels:
-          app.kubernetes.io/name: blocky
-
-  securityContext:
-    fsGroup: 568
-    fsGroupChangePolicy: OnRootMismatch
-    supplementalGroups: [568]
-    sysctls:
-      # Without this an unprivileged container cannot bind a port below 1024 and blocky fails at
-      # startup with a hard bind error. Do not remove.
-      - name: net.ipv4.ip_unprivileged_port_start
-        value: "53"
-
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/values.schema.json
 controllers:
   blocky:
     type: deployment
@@ -100,6 +71,35 @@ controllers:
           runAsUser: 568
           seccompProfile:
             type: RuntimeDefault
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  topologySpreadConstraints:
+    # ScheduleAnyway, NOT requiredDuringScheduling anti-affinity — if the non EPYC tier is gone,
+    # we still want the replacement pod on EPYC, not Pending forever.
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone # Right now proxmox is "infra-vm".
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: blocky
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: blocky
+
+  securityContext:
+    fsGroup: 568
+    fsGroupChangePolicy: OnRootMismatch
+    supplementalGroups: [568]
+    sysctls:
+      # Without this an unprivileged container cannot bind a port below 1024 and blocky fails at
+      # startup with a hard bind error. Do not remove.
+      - name: net.ipv4.ip_unprivileged_port_start
+        value: "53"
 
 service:
   dns:

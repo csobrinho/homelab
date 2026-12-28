@@ -16,19 +16,6 @@ helmCharts:
     namespace: tools
     valuesFile: values-empty.yaml
     valuesInline:
-      defaultPodOptions:
-        terminationGracePeriodSeconds: 5
-        securityContext:
-          fsGroup: &uid 568
-          fsGroupChangePolicy: OnRootMismatch
-          supplementalGroups:
-            - *uid
-      service:
-        app:
-          controller: app
-          ports:
-            app:
-              port: &port 3000
       controllers:
         app:
           strategy: Recreate
@@ -72,7 +59,7 @@ helmCharts:
                 liveness: &probe
                   enabled: true
                   type: HTTP
-                  port: *port
+                  port: &port 3000
                   path: /ping
                 readiness:
                   <<: *probe
@@ -93,11 +80,23 @@ helmCharts:
                     - ALL
                 privileged: false
                 readOnlyRootFilesystem: false
-                runAsGroup: *uid
+                runAsGroup: &uid 568
                 runAsNonRoot: true
                 runAsUser: *uid
                 seccompProfile:
                   type: RuntimeDefault
+      defaultPodOptions:
+        terminationGracePeriodSeconds: 5
+        securityContext:
+          fsGroup: *uid
+          fsGroupChangePolicy: OnRootMismatch
+          supplementalGroups:
+            - *uid
+      service:
+        app:
+          ports:
+            http:
+              port: *port
       persistence:
         whatsapp-sessions:
           existingClaim: whatsapp-sessions

@@ -16,7 +16,7 @@ helmCharts:
     valuesFile: values-empty.yaml
     valuesInline:
       controllers:
-        generic-device-plugin:
+        app:
           type: daemonset
           pod:
             priorityClassName: system-node-critical

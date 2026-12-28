@@ -17,14 +17,8 @@ helmCharts:
     namespace: home-assistant
     valuesFile: values-empty.yaml
     valuesInline:
-      defaultPodOptions:
-        automountServiceAccountToken: false
-        enableServiceLinks: false
-        securityContext:
-          fsGroup: &uid 568
-          fsGroupChangePolicy: OnRootMismatch
       controllers:
-        zigbee2mqtt:
+        app:
           strategy: Recreate
           defaultContainerOptions:
             securityContext:
@@ -34,7 +28,7 @@ helmCharts:
                   - ALL
               privileged: false
               readOnlyRootFilesystem: true
-              runAsGroup: *uid
+              runAsGroup: &uid 568
               runAsNonRoot: true
               runAsUser: *uid
               seccompProfile:
@@ -87,9 +81,14 @@ helmCharts:
                 limits:
                   memory: 512Mi
                   devic.es/zigbee: 1
+      defaultPodOptions:
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+        securityContext:
+          fsGroup: *uid
+          fsGroupChangePolicy: OnRootMismatch
       service:
         app:
-          controller: zigbee2mqtt
           ports:
             http:
               port: *port
@@ -109,7 +108,6 @@ helmCharts:
     namespace: home-assistant
     version: 0.1.0
     valuesInline:
-      # yaml-language-server: $schema=https://raw.githubusercontent.com/csobrinho/helm-charts/refs/heads/main/charts/kopiur-pvc/values.schema.json
       uid: 568
       gid: 568
       persistence:
