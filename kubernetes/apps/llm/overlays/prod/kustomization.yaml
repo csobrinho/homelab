@@ -187,7 +187,7 @@ helmCharts:
                 MODEL_PATH: /data/Strata-data/models/IQ3_S
                 CONTEXT: "262144" # The model's full trained window; past it needs YaRN.
                 KV: k8v4
-                VISION: "off"
+                VISION: "gpu"
                 PARALLEL: "1" # One slot, so the conversation cache parks chats.
                 API_KEY:
                   valueFrom:
