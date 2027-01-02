@@ -23,7 +23,7 @@ helmCharts:
             app:
               image:
                 repository: devlikeapro/waha
-                tag: noweb-2026.11.1@sha256:64aa714ae0c25441e2e94f2bcc91ad2174656c5598d7861be4052c9fe5b53022
+                tag: noweb-2026.12.1@sha256:1cbdbc05fed4a5a80f8415034bb26ad6f2d761f3bba3e16325abed3a36721566
                 pullPolicy: IfNotPresent
               env:
                 TZ: America/Los_Angeles
