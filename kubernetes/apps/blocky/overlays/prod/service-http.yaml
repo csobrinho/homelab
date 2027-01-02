@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/master/service-v1.json
+# Blocky's API has no authentication: anyone who reaches it can turn blocking off. ClusterIP keeps it
+# off the LAN (BGP only announces LoadBalancer IPs). Home Assistant and Prometheus reach it in-cluster;
+# the LAN goes through ingress-route.yaml, behind basic auth.
+apiVersion: v1
+kind: Service
+metadata:
+  name: blocky-http
+  namespace: blocky
+  labels:
+    app.kubernetes.io/name: blocky
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/controller: blocky
+    app.kubernetes.io/instance: blocky
+    app.kubernetes.io/name: blocky
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000
+      protocol: TCP

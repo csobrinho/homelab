@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/traefik.io/ingressroute_v1alpha1.json
+# The API from the LAN, behind basic auth: Blocky's API has no authentication of its own.
+kind: IngressRoute
+apiVersion: traefik.io/v1alpha1
+metadata:
+  name: blocky-ingress
+  namespace: blocky
+  annotations:
+    external-dns.kubernetes.io/target: infra-int
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`blocky.sobrinho.pt`) && PathPrefix(`/api`)
+      kind: Rule
+      middlewares:
+        - name: middleware-auth-basic
+          namespace: traefik
+      services:
+        - name: blocky-http
+          port: http

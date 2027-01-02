@@ -7,8 +7,13 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - grafana-dashboard.yaml
+  - ingress-route.yaml
   - postgresql-database.yaml
+  - prometheus-rule.yaml
   - secrets/blocky-secret-enc.yaml
+  - service-http.yaml
+  - servicemonitor.yaml
 
 helmCharts:
   - name: app-template

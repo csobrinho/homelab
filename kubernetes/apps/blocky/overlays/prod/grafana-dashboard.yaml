@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: blocky
+  namespace: blocky
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  datasources:
+    - datasourceName: prometheus
+      inputName: DS_PROMETHEUS
+    # Not a datasource: the operator substitutes any ${input}. The blocking buttons call this URL
+    # from the browser, so they need the basic-auth login.
+    - datasourceName: https://blocky.sobrinho.pt
+      inputName: VAR_BLOCKY_URL
+  # Last classic-format version; later ones use Grafana's v2 schema, which grafana-operator can't import.
+  url: https://raw.githubusercontent.com/0xERR0R/blocky/84353421d78a2415077ba7b8fff45622737ad01c/docs/blocky-grafana.json

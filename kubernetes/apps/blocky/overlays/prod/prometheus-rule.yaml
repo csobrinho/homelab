@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: blocky-rules
+  namespace: blocky
+spec:
+  groups:
+    - name: blocky.rules
+      rules:
+        - alert: BlockyDown
+          expr: |-
+            absent(up{job="blocky-http", namespace="blocky"} == 1)
+          for: 5m
+          annotations:
+            summary: >-
+              No Blocky replica is serving; clients fall back to the UniFi DNS, unfiltered
+          labels:
+            severity: critical
+
+        - alert: BlockyBlockingDisabled
+          # Home Assistant pauses blocking on purpose; only a long pause is worth a look.
+          expr: |-
+            min(blocky_blocking_enabled{namespace="blocky"}) == 0
+          for: 30m
+          annotations:
+            summary: >-
+              Blocky blocking has been disabled for more than 30 minutes
+          labels:
+            severity: warning
+
+        - alert: BlockyDenylistsSmall
+          # Normally ~2.5M entries; under 1M means a big list failed to load.
+          expr: |-
+            min by (pod) (blocky_denylist_cache_entries{namespace="blocky", group="default"}) < 1e6
+          for: 30m
+          annotations:
+            summary: >-
+              {{ $labels.pod }} has only {{ $value | humanize }} denylist entries; a list probably failed to load
+          labels:
+            severity: warning
