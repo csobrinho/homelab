@@ -19,7 +19,7 @@ helmCharts:
       image:
         repository: ghcr.io/esphome/esphome
         pullPolicy: IfNotPresent
-        tag: 2026.12.2@sha256:fdb7390acb8882e11648b96b1fb40c0dff3955ae49ff3c589e111bec717ca122
+        tag: 2026.12.3@sha256:ea612bdd139049795a2198cf11535867a393342de2e4c131d3d776be808cfa22
       TZ: America/Los_Angeles
       podOptions:
         defaultAffinity: false
