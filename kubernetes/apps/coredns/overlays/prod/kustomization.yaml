@@ -73,6 +73,24 @@ helmCharts:
               - matchExpressions:
                   - key: node-role.kubernetes.io/control-plane
                     operator: Exists
+      # Keep one replica serving while tuppr drains a control-plane node. AlwaysAllow lets a drain
+      # evict replicas that are already unhealthy, so a broken CoreDNS can't stall an upgrade.
+      podDisruptionBudget:
+        minAvailable: 1
+        unhealthyPodEvictionPolicy: AlwaysAllow
+      # One replica per control-plane VM. DoNotSchedule, because the descheduler skips
+      # system-cluster-critical pods and would never fix a co-located pair. matchLabelKeys counts only
+      # the current ReplicaSet, so old pods don't skew a rollout.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: coredns
+              app.kubernetes.io/instance: coredns
+          matchLabelKeys:
+            - pod-template-hash
       tolerations:
         - key: CriticalAddonsOnly
           operator: Exists
