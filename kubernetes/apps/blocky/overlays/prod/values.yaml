@@ -171,21 +171,35 @@ configMaps:
 
         connectIPVersion: v4
 
+        # An empty answer turns off Firefox's default DoH and iCloud Private Relay, which bypass
+        # Blocky. A blocked 0.0.0.0 doesn't: Firefox takes it as a normal answer.
+        customDNS:
+          zone: |
+            $ORIGIN use-application-dns.net.
+            @ 300 TXT "DNS filtering on this network: default DoH off"
+            $ORIGIN icloud.com.
+            mask 300 TXT "DNS filtering on this network: Private Relay off"
+            mask-h2 300 TXT "DNS filtering on this network: Private Relay off"
+
         blocking:
           denylists:
             default:
               - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
               - https://big.oisd.nl/domainswild
               - https://nsfw.oisd.nl/domainswild
-              # Also see https://github.com/hagezi/dns-blocklists
+              # Threats (malware, phishing, scams). Raw GitHub: the file is near jsDelivr's 20MB limit.
+              - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.txt
+              - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling.txt
+              # DoH/DoT resolvers, so apps can't bypass Blocky. Breaks Android Private DNS by hostname.
+              - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh.txt
+          # Keep allowlists small: they override every denylist. Broad "don't break" lists
+          # let popular adult and ad sites through.
           allowlists:
             default:
               - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/optional-list.txt
               - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/whitelist.txt
-              - https://raw.githubusercontent.com/rahilpathan/pihole-whitelist/main/1.LowWL.txt
               - |
-                # domainlist types 1 (exact allow) and 3 (regex allow)
-                # regexes as /pattern/ — RE2, not POSIX
+                # Single exceptions: exact domains, or /regex/ (RE2)
           clientGroupsBlock:
             default:
               - default
@@ -204,20 +218,20 @@ configMaps:
         caching:
           # Both zero deliberately: extending TTLs would serve IPs the UDM has
           # dropped from its policy-route set.
-          minTime: 0
-          maxTime: 0
+          minTime: 0m
+          maxTime: 0m
           maxItemsCount: 0
           cacheTimeNegative: 30m
           prefetching: true
           prefetchExpires: 2h
           prefetchThreshold: 5
 
-        # replaces revServers — client names from UniFi's PTR records
+        # Client names from UniFi's PTR records
         clientLookup:
           upstream: tcp+udp:10.10.2.1
 
         ede:
-          enable: true # == dns.blocking.edns = "TEXT"
+          enable: true
 
         ports:
           dns: 53
@@ -230,7 +244,7 @@ configMaps:
         queryLog:
           type: postgresql
           target: postgres://blocky@infra-pg:5432/blocky?sslmode=disable
-          logRetentionDays: 7 # == database.maxDBdays
+          logRetentionDays: 7
           flushInterval: 30s
           ignore:
             sudn: true
