@@ -7,6 +7,10 @@ controllers:
     rollingUpdate:
       unavailable: 0
       surge: 1
+    # Keep one replica serving while the descheduler evicts or tuppr drains a node.
+    # unhealthyPodEvictionPolicy is patched in kustomization.yaml; app-template can't set it.
+    podDisruptionBudget:
+      minAvailable: 1
     annotations:
       reloader.stakater.com/auto: "true"
     containers:
@@ -78,18 +82,23 @@ defaultPodOptions:
   topologySpreadConstraints:
     # ScheduleAnyway, NOT requiredDuringScheduling anti-affinity — if the non EPYC tier is gone,
     # we still want the replacement pod on EPYC, not Pending forever.
+    # matchLabelKeys counts only the current ReplicaSet, so old pods don't skew a rollout.
     - maxSkew: 1
       topologyKey: topology.kubernetes.io/zone # Right now proxmox is "infra-vm".
       whenUnsatisfiable: ScheduleAnyway
       labelSelector:
         matchLabels:
           app.kubernetes.io/name: blocky
+      matchLabelKeys:
+        - pod-template-hash
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname
       whenUnsatisfiable: ScheduleAnyway
       labelSelector:
         matchLabels:
           app.kubernetes.io/name: blocky
+      matchLabelKeys:
+        - pod-template-hash
 
   securityContext:
     fsGroup: 568

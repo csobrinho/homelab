@@ -19,5 +19,15 @@ helmCharts:
     includeCRDs: true
     valuesFile: values.yaml
 
+patches:
+  # app-template renders only minAvailable/maxUnavailable. AlwaysAllow lets a drain evict replicas that
+  # are already unhealthy, so two broken blocky pods can't block a tuppr node drain.
+  - target:
+      kind: PodDisruptionBudget
+    patch: |-
+      - op: add
+        path: /spec/unhealthyPodEvictionPolicy
+        value: AlwaysAllow
+
 components:
   - ../../../../components/disable-revision-history
