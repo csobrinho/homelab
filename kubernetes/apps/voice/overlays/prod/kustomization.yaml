@@ -13,7 +13,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: whisper
-    version: 5.5.1
+    version: 5.5.2
     namespace: home-assistant
     valuesFile: values-empty.yaml
     valuesInline:
@@ -109,7 +109,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: piper
-    version: 5.5.1
+    version: 5.5.2
     namespace: home-assistant
     valuesFile: values-empty.yaml
     valuesInline:
@@ -187,7 +187,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: echomuse
-    version: 5.5.1
+    version: 5.5.2
     namespace: home-assistant
     valuesFile: values-empty.yaml
     valuesInline:
