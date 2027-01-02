@@ -12,7 +12,7 @@ helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
     releaseName: cleanuparr
-    version: 5.5.1
+    version: 5.5.2
     namespace: media
     valuesFile: values-empty.yaml
     valuesInline:
