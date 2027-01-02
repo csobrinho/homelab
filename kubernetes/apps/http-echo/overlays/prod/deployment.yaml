@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: http-echo
-          image: mendhak/http-https-echo:44@sha256:9abf3b5a73470a0d2edc3388d0122e88072af754d000ae7edfb04c5012fb6e7b
+          image: mendhak/http-https-echo:45@sha256:89b0593d6fb34a376a1ae5145835f09e9d1d21709e48fab269ab90dfda3084af
           imagePullPolicy: IfNotPresent
           resources:
             requests:
