@@ -126,8 +126,7 @@ service:
       dns-tcp:
         port: 53
         protocol: TCP
-      http:
-        port: 4000
+      # The API (4000) is on the ClusterIP service in service-http.yaml, never on the LAN.
 
 persistence:
   config:
@@ -196,7 +195,6 @@ configMaps:
           # let popular adult and ad sites through.
           allowlists:
             default:
-              - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/optional-list.txt
               - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/whitelist.txt
               - |
                 # Single exceptions: exact domains, or /regex/ (RE2)
@@ -212,7 +210,9 @@ configMaps:
               attempts: 3
               cooldown: 5s
             concurrency: 8
-            strategy: fast  # serve DNS before lists finish loading
+            # Load lists before serving: a pod is ready as soon as it answers, so `fast` serves
+            # unfiltered answers after every restart. The startup probe allows ~5 minutes.
+            strategy: blocking
             maxErrorsPerSource: 5
 
         caching:
@@ -221,7 +221,8 @@ configMaps:
           minTime: 0m
           maxTime: 0m
           maxItemsCount: 0
-          cacheTimeNegative: 30m
+          # Short, so a new local name isn't stuck as missing for long.
+          cacheTimeNegative: 5m
           prefetching: true
           prefetchExpires: 2h
           prefetchThreshold: 5
@@ -240,6 +241,10 @@ configMaps:
         prometheus:
           enable: true
           path: /metrics
+
+        # Unauthenticated profiler on the API port.
+        pprof:
+          enable: false
 
         queryLog:
           type: postgresql
